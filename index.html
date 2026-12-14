@@ -94,7 +94,7 @@
     <div class="bg-white rounded-xl p-3 sm:p-3.5 shadow-sm border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs min-w-0">
       <div class="min-w-0">
         <span class="font-bold text-[#0b2545] uppercase">Marco Zero da Escala:</span>
-        <span class="text-slate-700 font-medium">16 de Dezembro de 2026 (Turmas Azul e Vermelha iniciando)</span>
+        <span class="text-slate-700 font-medium">01 de Janeiro de 2027 (Amarela 06-18h e Azul 18-06h iniciando o ciclo)</span>
       </div>
       <div class="flex flex-wrap items-center gap-2 sm:gap-3 text-[11px] font-semibold text-slate-600 bg-slate-100 px-2.5 py-1 rounded-lg self-start sm:self-auto shrink-0">
         <span><strong class="text-slate-900">D:</strong> 06h às 18h</span>
@@ -157,7 +157,7 @@
         <div class="flex items-center justify-between gap-2 mb-2.5">
           <span class="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-500">Filtrar Minha Turma:</span>
           <button id="todayBtn" type="button" class="text-[11px] sm:text-xs font-bold text-sky-700 hover:text-sky-900 bg-sky-50 hover:bg-sky-100 px-2.5 py-1 rounded-lg transition shrink-0">
-            Ir para Início (Dez/2026)
+            Ir para Início (Jan/2027)
           </button>
         </div>
         
@@ -270,8 +270,9 @@
     <!-- RODAPÉ INFORMATIVO -->
     <footer class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 text-xs text-slate-600 space-y-1.5">
       <p class="font-bold text-slate-800">Resumo dos Turnos e Regras:</p>
-      <p>• <strong>Diurno (D):</strong> 06:00 às 18:00 (Turmas Azul e Amarela)</p>
-      <p>• <strong>Noturno (N):</strong> 18:00 às 06:00 (Turmas Vermelha e Verde)</p>
+      <p>• <strong>Diurno (D):</strong> 06:00 às 18:00 • <strong>Noturno (N):</strong> 18:00 às 06:00</p>
+      <p>• <strong>Ciclo de 2 Semanas (14 dias):</strong> 2D Trab + 3D Folga + 2D Trab + 2D Folga + 3D Trab + 2D Folga.</p>
+      <p>• <strong>Cobertura Operacional:</strong> Duas turmas ativas por dia (uma no Diurno e outra no Noturno) e troca de turno a cada 2 semanas.</p>
       <p>• <strong>Escala Contínua:</strong> O ciclo segue ininterruptamente inclusive em finais de semana e feriados.</p>
     </footer>
 
@@ -338,7 +339,7 @@
 
   <script>
     // =========================================================================
-    // 1. CONSTANTES, ESTADO INICIAL E LÓGICA DO CICLO DE 14 DIAS (4 TURMAS)
+    // 1. CONSTANTES, ESTADO INICIAL E LÓGICA DO CICLO DE 2 SEMANAS (4 TURMAS)
     // =========================================================================
     const MONTHS_PT = [
       'JANEIRO', 'FEVEREIRO', 'MARÇO', 'ABRIL', 'MAIO', 'JUNHO',
@@ -346,34 +347,60 @@
     ];
     const WEEKDAYS_PT = ['DOM', 'SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SÁB'];
 
-    // Marco Zero: 16 de Dezembro de 2026 (Dia 0 do ciclo de 14 dias)
-    const ANCHOR_UTC = Date.UTC(2026, 11, 16);
+    // Marco Zero: 01 de Janeiro de 2027 (Dia 0 do ciclo de 2 semanas)
+    const ANCHOR_UTC = Date.UTC(2027, 0, 1);
     const MS_PER_DAY = 24 * 60 * 60 * 1000;
 
-    // Padrão de 14 dias: 2 Trab + 3 Folga / 2 Trab + 2 Folga / 3 Trab + 2 Folga
-    // Turmas Azul (Diurno) & Vermelha (Noturno) iniciam o bloco de 2 dias em 16/12/2026 (índice 0)
-    // Turmas Amarela (Diurno) & Verde (Noturno) estão deslocadas em 7 dias (índice 7)
-    const CYCLE_14_PATTERN = [1, 1, 0, 0, 0, 1, 1, 0, 0, 1, 1, 1, 0, 0];
+    // Sequência exata do ciclo de 2 semanas (14 dias):
+    // 2 dias TRABALHO + 3 dias FOLGA + 2 dias TRABALHO + 2 dias FOLGA + 3 dias TRABALHO + 2 dias FOLGA
+    const TWO_WEEK_PATTERN = [1, 1, 0, 0, 0, 1, 1, 0, 0, 1, 1, 1, 0, 0];
+    const PATTERN_LEN = TWO_WEEK_PATTERN.length;
 
-    let currentYear = 2026;
-    let currentMonth = 11; // Dezembro (0-indexado)
+    // Em 01/01/2027:
+    // Par 1 (AMARELA 06-18h e AZUL 18-06h) inicia no dia 0 (2 Trab, 3 Folga, 2 Trab, 2 Folga, 3 Trab, 2 Folga)
+    // Par 2 (VERMELHA e VERDE) inicia deslocado em 2 dias (enquanto Par 1 folga 3 dias, Par 2 trabalha 2 dias e folga 3 dias)
+    const TEAM_SCHEDULE_CONFIG = {
+      AMARELA:  { offset: 0, baseShift: 'D' },
+      AZUL:     { offset: 0, baseShift: 'N' },
+      VERMELHA: { offset: 2, baseShift: 'N' },
+      VERDE:    { offset: 2, baseShift: 'D' }
+    };
+
+    let currentYear = 2027;
+    let currentMonth = 0; // Janeiro (0-indexado)
     let selectedTeam = 'ALL';
+
+    function flipShift(shift) {
+      return shift === 'D' ? 'N' : 'D';
+    }
+
+    function getTeamCycleShift(baseShift, cycleIndex) {
+      const isOddCycle = ((cycleIndex % 2) + 2) % 2 === 1;
+      return isOddCycle ? flipShift(baseShift) : baseShift;
+    }
+
+    function evaluateSingleTeam14DayCycle(diffDays, teamKey) {
+      const cfg = TEAM_SCHEDULE_CONFIG[teamKey];
+      const shiftedDays = diffDays + cfg.offset;
+      const cycleIndex = Math.floor(shiftedDays / PATTERN_LEN);
+      const dayInCycle = ((shiftedDays % PATTERN_LEN) + PATTERN_LEN) % PATTERN_LEN;
+      const isWorking = TWO_WEEK_PATTERN[dayInCycle] === 1;
+
+      if (!isWorking) {
+        return 'F';
+      }
+      return getTeamCycleShift(cfg.baseShift, cycleIndex);
+    }
 
     function getShiftForDate(year, month, day) {
       const targetUtc = Date.UTC(year, month, day);
       const diffDays = Math.floor((targetUtc - ANCHOR_UTC) / MS_PER_DAY);
 
-      const idxAV = ((diffDays % 14) + 14) % 14;
-      const idxAMVE = (((diffDays + 7) % 14) + 14) % 14;
-
-      const workAV = CYCLE_14_PATTERN[idxAV] === 1;
-      const workAMVE = CYCLE_14_PATTERN[idxAMVE] === 1;
-
       return {
-        VERMELHA: workAV ? 'N' : 'F',
-        AMARELA:  workAMVE ? 'D' : 'F',
-        AZUL:     workAV ? 'D' : 'F',
-        VERDE:    workAMVE ? 'N' : 'F'
+        AMARELA:  evaluateSingleTeam14DayCycle(diffDays, 'AMARELA'),
+        AZUL:     evaluateSingleTeam14DayCycle(diffDays, 'AZUL'),
+        VERMELHA: evaluateSingleTeam14DayCycle(diffDays, 'VERMELHA'),
+        VERDE:    evaluateSingleTeam14DayCycle(diffDays, 'VERDE')
       };
     }
 
@@ -645,7 +672,7 @@
     const singleTeamView = document.getElementById('singleTeamView');
 
     function updateYearSelectOptions() {
-      const startYear = 2026;
+      const startYear = 2027;
       const endYear = Math.max(2050, currentYear + 10);
       yearSelect.innerHTML = '';
       for (let y = startYear; y <= endYear; y++) {
@@ -783,39 +810,39 @@
       const teamConfig = {
         VERMELHA: {
           title: `TURMA VERMELHA • ${monthName} ${currentYear}`,
-          desc: 'Turno Noturno: 18:00 às 06:00',
+          desc: 'Escala Rotativa: Diurno (06h-18h) / Noturno (18h-06h)',
           bannerBg: 'bg-[#dc2626]',
-          workCellBg: 'bg-red-600 text-white',
+          dayWorkCellBg: 'bg-red-600 text-white',
+          nightWorkCellBg: 'bg-red-900 text-white',
           offCellBg: 'bg-red-50/90 text-red-950',
-          offBadgeClass: 'bg-red-100 text-red-700 border border-red-300',
-          workBadgeText: 'TRAB (N)'
+          offBadgeClass: 'bg-red-100 text-red-700 border border-red-300'
         },
         AMARELA: {
           title: `TURMA AMARELA • ${monthName} ${currentYear}`,
-          desc: 'Turno Diurno: 06:00 às 18:00',
+          desc: 'Escala Rotativa: Diurno (06h-18h) / Noturno (18h-06h)',
           bannerBg: 'bg-[#eab308] !text-slate-950',
-          workCellBg: 'bg-amber-400 text-slate-950',
+          dayWorkCellBg: 'bg-amber-400 text-slate-950',
+          nightWorkCellBg: 'bg-amber-700 text-white',
           offCellBg: 'bg-amber-50/90 text-amber-950',
-          offBadgeClass: 'bg-amber-100 text-amber-800 border border-amber-300',
-          workBadgeText: 'TRAB (D)'
+          offBadgeClass: 'bg-amber-100 text-amber-800 border border-amber-300'
         },
         AZUL: {
           title: `TURMA AZUL • ${monthName} ${currentYear}`,
-          desc: 'Turno Diurno: 06:00 às 18:00',
+          desc: 'Escala Rotativa: Diurno (06h-18h) / Noturno (18h-06h)',
           bannerBg: 'bg-[#2563eb]',
-          workCellBg: 'bg-blue-600 text-white',
+          dayWorkCellBg: 'bg-blue-600 text-white',
+          nightWorkCellBg: 'bg-blue-950 text-white',
           offCellBg: 'bg-blue-50/90 text-blue-950',
-          offBadgeClass: 'bg-blue-100 text-blue-700 border border-blue-300',
-          workBadgeText: 'TRAB (D)'
+          offBadgeClass: 'bg-blue-100 text-blue-700 border border-blue-300'
         },
         VERDE: {
           title: `TURMA VERDE • ${monthName} ${currentYear}`,
-          desc: 'Turno Noturno: 18:00 às 06:00',
+          desc: 'Escala Rotativa: Diurno (06h-18h) / Noturno (18h-06h)',
           bannerBg: 'bg-[#16a34a]',
-          workCellBg: 'bg-emerald-600 text-white',
+          dayWorkCellBg: 'bg-emerald-600 text-white',
+          nightWorkCellBg: 'bg-emerald-950 text-white',
           offCellBg: 'bg-emerald-50/90 text-emerald-950',
-          offBadgeClass: 'bg-emerald-100 text-emerald-700 border border-emerald-300',
-          workBadgeText: 'TRAB (N)'
+          offBadgeClass: 'bg-emerald-100 text-emerald-700 border border-emerald-300'
         }
       };
 
@@ -842,7 +869,9 @@
         const key = formatKey(currentMonth, d);
         const holidayName = yearHolidays[key] || null;
 
-        const cellBg = isWorking ? cfg.workCellBg : cfg.offCellBg;
+        const workCellBg = status === 'D' ? cfg.dayWorkCellBg : cfg.nightWorkCellBg;
+        const workBadgeText = status === 'D' ? 'TRAB (D 06-18)' : 'TRAB (N 18-06)';
+        const cellBg = isWorking ? workCellBg : cfg.offCellBg;
         const holidayBorder = holidayName ? 'ring-2 ring-inset ring-amber-400' : '';
 
         cellsHtml += `
@@ -860,7 +889,7 @@
 
             <div class="w-full text-center mt-1">
               ${isWorking 
-                ? `<span class="block text-[10px] sm:text-xs font-extrabold tracking-tight bg-black/15 rounded py-0.5">${cfg.workBadgeText}</span>`
+                ? `<span class="block text-[9.5px] sm:text-xs font-extrabold tracking-tight bg-black/20 text-white rounded py-0.5">${workBadgeText}</span>`
                 : `<span class="block text-[10px] sm:text-xs font-black ${cfg.offBadgeClass} rounded py-0.5">F • FOLGA</span>`
               }
             </div>
@@ -936,7 +965,7 @@
     // =========================================================================
     document.getElementById('prevMonthBtn').addEventListener('click', () => {
       if (currentMonth === 0) {
-        if (currentYear > 2026) {
+        if (currentYear > 2027) {
           currentYear--;
           currentMonth = 11;
         }
@@ -967,8 +996,8 @@
     });
 
     document.getElementById('todayBtn').addEventListener('click', () => {
-      currentYear = 2026;
-      currentMonth = 11;
+      currentYear = 2027;
+      currentMonth = 0;
       renderApp();
     });
 
