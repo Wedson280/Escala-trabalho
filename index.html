@@ -1,1 +1,886 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Escala de Revezamento - 4 Turmas (12h)</title>
+  <!-- Configurações de App Mobile (PWA) -->
+  <meta name="theme-color" content="#0b2545" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Escala 4 Turmas" />
+  <link id="pwa-manifest" rel="manifest" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f1f5f9;
+      -webkit-tap-highlight-color: transparent;
+    }
+    /* Custom scrollbar para tabelas em telas muito estreitas */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased pb-12">
 
+  <!-- CABEÇALHO ESTILO OPERAÇÕES E SUPPLY -->
+  <header class="bg-gradient-to-r from-[#0b2545] via-[#134074] to-[#1d6396] text-white shadow-lg border-b-4 border-[#0ea5e9]">
+    <div class="max-w-4xl mx-auto px-4 py-5 flex items-center gap-4">
+      
+      <!-- ÁREA INTERATIVA PARA UPLOAD DO LOGO -->
+      <div class="relative shrink-0">
+        <input type="file" id="logoInput" accept="image/*" class="hidden" />
+        <button 
+          id="logoBox" 
+          type="button"
+          title="Clique para inserir o logo da empresa"
+          class="w-16 h-16 sm:w-20 sm:h-20 rounded-xl bg-white/15 hover:bg-white/25 border-2 border-dashed border-white/40 flex flex-col items-center justify-center text-center p-1 transition overflow-hidden group cursor-pointer shadow-inner"
+        >
+          <img id="logoPreview" src="" alt="Logo" class="hidden w-full h-full object-contain rounded-lg" />
+          <div id="logoPlaceholder" class="flex flex-col items-center justify-center">
+            <span class="text-[11px] sm:text-xs font-extrabold tracking-wider leading-tight text-white/90">LOGO<br/>HERE</span>
+            <span class="text-[9px] text-sky-200 mt-0.5 group-hover:underline">Alterar</span>
+          </div>
+        </button>
+        <!-- Botão discreto para remover logo se já houver um carregado -->
+        <button 
+          id="removeLogoBtn" 
+          type="button"
+          title="Remover logo"
+          class="hidden absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-red-600 text-white text-xs font-bold flex items-center justify-center shadow hover:bg-red-700"
+        >×</button>
+      </div>
+
+      <!-- TÍTULO E SUBTÍTULO -->
+      <div class="flex-1 min-w-0">
+        <h1 class="text-lg sm:text-2xl font-extrabold tracking-tight uppercase leading-tight truncate">
+          Operações e Supply
+        </h1>
+        <p class="text-xs sm:text-base font-bold text-sky-200 uppercase tracking-wide mt-0.5">
+          Escala de Revezamento - 4 Turmas (12h)
+        </p>
+        <p class="text-[11px] sm:text-xs text-slate-200 mt-1 leading-snug">
+          Ciclo de 14 dias: <span class="font-semibold text-white">2D Trab + 3D Folga / 2D Trab + 2D Folga / 3D Trab + 2D Folga</span>
+        </p>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-4xl mx-auto px-3 sm:px-4 mt-4 space-y-4">
+
+    <!-- AVISO DE INÍCIO DA ESCALA E RESUMO DO CICLO -->
+    <div class="bg-white rounded-xl p-3.5 shadow-sm border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+      <div>
+        <span class="font-bold text-[#0b2545] uppercase">Marco Zero da Escala:</span>
+        <span class="text-slate-700 font-medium">16 de Dezembro de 2026 (Turmas Vermelha e Amarela iniciando)</span>
+      </div>
+      <div class="flex items-center gap-3 text-[11px] font-semibold text-slate-600 bg-slate-100 px-2.5 py-1 rounded-lg self-start sm:self-auto">
+        <span><strong class="text-slate-900">D:</strong> 06h às 18h</span>
+        <span>•</span>
+        <span><strong class="text-slate-900">N:</strong> 18h às 06h</span>
+        <span>•</span>
+        <span><strong class="text-emerald-700">F:</strong> Folga</span>
+      </div>
+    </div>
+
+    <!-- CONTROLES DE NAVEGAÇÃO (MÊS / ANO) E FILTRO DE TURMA -->
+    <section class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-4">
+      
+      <!-- Seletor de Mês e Ano -->
+      <div class="flex items-center justify-between gap-2">
+        <button 
+          id="prevMonthBtn" 
+          type="button"
+          class="p-2.5 sm:px-4 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 font-bold text-sm transition flex items-center gap-1"
+          aria-label="Mês Anterior"
+        >
+          <span>◀</span>
+          <span class="hidden sm:inline">Anterior</span>
+        </button>
+
+        <div class="flex items-center gap-2">
+          <select id="monthSelect" aria-label="Selecionar Mês" class="bg-slate-50 border border-slate-300 text-slate-900 font-extrabold text-sm sm:text-base rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-sky-500 cursor-pointer">
+            <option value="0">JANEIRO</option>
+            <option value="1">FEVEREIRO</option>
+            <option value="2">MARÇO</option>
+            <option value="3">ABRIL</option>
+            <option value="4">MAIO</option>
+            <option value="5">JUNHO</option>
+            <option value="6">JULHO</option>
+            <option value="7">AGOSTO</option>
+            <option value="8">SETEMBRO</option>
+            <option value="9">OUTUBRO</option>
+            <option value="10">NOVEMBRO</option>
+            <option value="11">DEZEMBRO</option>
+          </select>
+
+          <select id="yearSelect" aria-label="Selecionar Ano" class="bg-slate-50 border border-slate-300 text-slate-900 font-extrabold text-sm sm:text-base rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-sky-500 cursor-pointer">
+            <!-- Preenchido dinamicamente via JS sem limite de anos -->
+          </select>
+        </div>
+
+        <button 
+          id="nextMonthBtn" 
+          type="button"
+          class="p-2.5 sm:px-4 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 font-bold text-sm transition flex items-center gap-1"
+          aria-label="Próximo Mês"
+        >
+          <span class="hidden sm:inline">Próximo</span>
+          <span>▶</span>
+        </button>
+      </div>
+
+      <!-- Filtro de Visualização: Todas as Turmas ou Turma Específica -->
+      <div class="pt-2 border-t border-slate-100">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Filtrar Minha Turma:</span>
+          <button id="todayBtn" type="button" class="text-xs font-bold text-sky-700 hover:text-sky-900 bg-sky-50 hover:bg-sky-100 px-2.5 py-1 rounded-lg transition">
+            Ir para Início (Dez/2026)
+          </button>
+        </div>
+        
+        <div class="grid grid-cols-5 gap-1.5 sm:gap-2" id="teamFilterGroup">
+          <button type="button" data-team="ALL" class="team-btn active-team py-2 px-1 rounded-xl text-xs font-extrabold border-2 border-[#0b2545] bg-[#0b2545] text-white transition text-center">
+            TODAS
+          </button>
+          <button type="button" data-team="VERMELHA" class="team-btn py-2 px-1 rounded-xl text-xs font-extrabold border-2 border-red-200 bg-red-50 text-red-700 hover:bg-red-100 transition text-center">
+            VERMELHA
+          </button>
+          <button type="button" data-team="AMARELA" class="team-btn py-2 px-1 rounded-xl text-xs font-extrabold border-2 border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100 transition text-center">
+            AMARELA
+          </button>
+          <button type="button" data-team="AZUL" class="team-btn py-2 px-1 rounded-xl text-xs font-extrabold border-2 border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-100 transition text-center">
+            AZUL
+          </button>
+          <button type="button" data-team="VERDE" class="team-btn py-2 px-1 rounded-xl text-xs font-extrabold border-2 border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 transition text-center">
+            VERDE
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- RESUMO DE FERIADOS DO MÊS SELECIONADO -->
+    <section id="monthHolidaysCard" class="bg-amber-50/90 border border-amber-200 rounded-2xl p-3.5 shadow-sm hidden">
+      <div class="flex items-center gap-2 mb-1.5">
+        <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-amber-500 text-white text-xs font-bold">★</span>
+        <h2 class="text-xs font-extrabold uppercase tracking-wider text-amber-900">
+          Feriados neste mês (Escala segue normal)
+        </h2>
+      </div>
+      <ul id="monthHolidaysList" class="text-xs text-amber-950 space-y-1 pl-7 list-disc font-medium">
+        <!-- Preenchido dinamicamente -->
+      </ul>
+    </section>
+
+    <!-- VISUALIZAÇÃO 1: TABELA COMPLETA (4 TURMAS) -->
+    <section id="allTeamsView" class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+      <div class="bg-[#0b2545] text-white px-4 py-2.5 flex items-center justify-between">
+        <h2 id="tableHeaderTitle" class="text-xs sm:text-sm font-extrabold uppercase tracking-wide">
+          DEZEMBRO 2026
+        </h2>
+        <span class="text-[11px] text-sky-200 font-medium">Trabalho normal nos feriados</span>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-center border-collapse">
+          <thead>
+            <tr class="text-[11px] sm:text-xs font-extrabold text-white uppercase">
+              <th class="py-2.5 px-1.5 bg-[#134074] border-r border-white/15 w-14">DIA</th>
+              <th class="py-2.5 px-1 bg-[#134074] border-r border-white/15 w-12">SEM.</th>
+              <th class="py-2.5 px-1.5 bg-[#dc2626] border-r border-white/15">TURMA VERMELHA</th>
+              <th class="py-2.5 px-1.5 bg-[#eab308] text-slate-950 border-r border-white/15">TURMA AMARELA</th>
+              <th class="py-2.5 px-1.5 bg-[#2563eb] border-r border-white/15">TURMA AZUL</th>
+              <th class="py-2.5 px-1.5 bg-[#16a34a]">TURMA VERDE</th>
+            </tr>
+          </thead>
+          <tbody id="scheduleTableBody" class="divide-y divide-slate-200 text-xs sm:text-sm">
+            <!-- Linhas geradas via JavaScript -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- VISUALIZAÇÃO 2: CALENDÁRIO INDIVIDUAL DA TURMA SELECIONADA -->
+    <section id="singleTeamView" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+      <div id="singleTeamBanner" class="px-4 py-3 text-white flex items-center justify-between">
+        <div>
+          <h2 id="singleTeamTitle" class="text-sm sm:text-base font-extrabold uppercase">TURMA VERMELHA</h2>
+          <p id="singleTeamShiftDesc" class="text-xs opacity-90">Turno Diurno: 06:00 às 18:00</p>
+        </div>
+        <div class="text-right text-xs font-bold bg-black/20 px-3 py-1.5 rounded-xl">
+          <span id="singleTeamStats">15 dias trab.</span>
+        </div>
+      </div>
+
+      <!-- Cabeçalho dos dias da semana -->
+      <div class="grid grid-cols-7 bg-slate-100 border-b border-slate-200 text-center py-2 text-[11px] font-extrabold text-slate-600 uppercase">
+        <div class="text-red-600">Dom</div>
+        <div>Seg</div>
+        <div>Ter</div>
+        <div>Qua</div>
+        <div>Qui</div>
+        <div>Sex</div>
+        <div class="text-sky-700">Sáb</div>
+      </div>
+
+      <!-- Grade do Calendário -->
+      <div id="calendarGrid" class="grid grid-cols-7 gap-px bg-slate-200">
+        <!-- Células do calendário geradas via JavaScript -->
+      </div>
+    </section>
+
+    <!-- RODAPÉ INFORMATIVO -->
+    <footer class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 text-xs text-slate-600 space-y-1.5">
+      <p class="font-bold text-slate-800">Resumo dos Turnos e Regras:</p>
+      <p>• <strong>Diurno (D):</strong> 06:00 às 18:00 (Turmas Vermelha e Azul)</p>
+      <p>• <strong>Noturno (N):</strong> 18:00 às 06:00 (Turmas Amarela e Verde)</p>
+      <p>• <strong>Feriados:</strong> Nos feriados nacionais e no feriado municipal (14 de Dezembro), as turmas escaladas trabalham normalmente conforme o ciclo de 14 dias.</p>
+    </footer>
+
+  </main>
+
+  <!-- MODAL PARA DETALHES DO DIA / FERIADO (Substitui alert) -->
+  <div id="dayModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <span id="modalDateBadge" class="inline-block text-[11px] font-extrabold uppercase px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 mb-1">
+            14 DE DEZEMBRO DE 2026
+          </span>
+          <h3 id="modalTitle" class="text-base font-extrabold text-slate-900">Detalhes do Dia</h3>
+        </div>
+        <button id="closeModalBtn" type="button" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold flex items-center justify-center">
+          ✕
+        </button>
+      </div>
+
+      <div id="modalHolidayBox" class="hidden bg-amber-50 border border-amber-300 rounded-xl p-3 text-xs text-amber-950">
+        <p class="font-extrabold text-amber-800 uppercase mb-0.5">★ Feriado:</p>
+        <p id="modalHolidayName" class="font-semibold"></p>
+        <p class="text-[11px] text-amber-700 mt-1">Escala operacional mantida normalmente.</p>
+      </div>
+
+      <div id="modalTeamsList" class="space-y-2 text-xs">
+        <!-- Status das 4 turmas no dia clicado -->
+      </div>
+
+      <button id="modalOkBtn" type="button" class="w-full py-2.5 rounded-xl bg-[#0b2545] hover:bg-[#134074] text-white font-bold text-sm transition">
+        Fechar
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. CONFIGURAÇÃO MATEMÁTICA DO CICLO DE 14 DIAS
+    // =========================================================================
+    // Marco Zero: 16 de Dezembro de 2026 (Mês 11 no JS, pois Janeiro = 0)
+    const ANCHOR_UTC = Date.UTC(2026, 11, 16);
+    const MS_PER_DAY = 24 * 60 * 60 * 1000;
+
+    // Padrão de 14 dias: 1 = Trabalho, 0 = Folga
+    // 2D Trab + 3D Folga + 2D Trab + 2D Folga + 3D Trab + 2D Folga
+    const CYCLE_14_DAYS = [
+      1, 1,       // Dias 16, 17 (2D Trabalho)
+      0, 0, 0,    // Dias 18, 19, 20 (3D Folga)
+      1, 1,       // Dias 21, 22 (2D Trabalho)
+      0, 0,       // Dias 23, 24 (2D Folga)
+      1, 1, 1,    // Dias 25, 26, 27 (3D Trabalho)
+      0, 0        // Dias 28, 29 (2D Folga)
+    ];
+
+    const WEEKDAYS_PT = ['DOM', 'SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SÁB'];
+    const MONTHS_PT = [
+      'JANEIRO', 'FEVEREIRO', 'MARÇO', 'ABRIL', 'MAIO', 'JUNHO',
+      'JULHO', 'AGOSTO', 'SETEMBRO', 'OUTUBRO', 'NOVEMBRO', 'DEZEMBRO'
+    ];
+
+    // Estado atual do aplicativo
+    let currentYear = 2026;
+    let currentMonth = 11; // Dezembro 2026
+    let selectedTeam = 'ALL'; // 'ALL', 'VERMELHA', 'AMARELA', 'AZUL', 'VERDE'
+
+    /**
+     * Calcula o status das 4 turmas para qualquer data (ano, mês 0-11, dia 1-31)
+     */
+    function getShiftForDate(year, month, day) {
+      const targetUTC = Date.UTC(year, month, day);
+      const diffDays = Math.floor((targetUTC - ANCHOR_UTC) / MS_PER_DAY);
+      
+      // Módulo matemático positivo (funciona tanto para datas futuras quanto anteriores a 16/12/2026)
+      const cycleIndex = ((diffDays % 14) + 14) % 14;
+      const isGroupAWorking = CYCLE_14_DAYS[cycleIndex] === 1;
+
+      return {
+        VERMELHA: isGroupAWorking ? 'D' : 'F', // Diurno 06h-18h
+        AMARELA:  isGroupAWorking ? 'N' : 'F', // Noturno 18h-06h
+        AZUL:     !isGroupAWorking ? 'D' : 'F', // Diurno 06h-18h (espelho)
+        VERDE:    !isGroupAWorking ? 'N' : 'F'  // Noturno 18h-06h (espelho)
+      };
+    }
+
+    // =========================================================================
+    // 2. CÁLCULO DE FERIADOS NACIONAIS (FIXOS + MÓVEIS) E MUNICIPAL (14/DEZ)
+    // =========================================================================
+    /**
+     * Algoritmo de Meeus/Jones/Butcher para calcular o Domingo de Páscoa de qualquer ano
+     */
+    function getEasterDate(year) {
+      const a = year % 19;
+      const b = Math.floor(year / 100);
+      const c = year % 100;
+      const d = Math.floor(b / 4);
+      const e = b % 4;
+      const f = Math.floor((b + 8) / 25);
+      const g = Math.floor((b - f + 1) / 3);
+      const h = (19 * a + b - d - g + 15) % 30;
+      const i = Math.floor(c / 4);
+      const k = c % 4;
+      const l = (32 + 2 * e + 2 * i - h - k) % 7;
+      const m = Math.floor((a + 11 * h + 22 * l) / 451);
+      const month = Math.floor((h + l - 7 * m + 114) / 31) - 1; // 0-indexed
+      const day = ((h + l - 7 * m + 114) % 31) + 1;
+      return new Date(Date.UTC(year, month, day));
+    }
+
+    function addDaysUTC(dateUTC, days) {
+      return new Date(dateUTC.getTime() + days * MS_PER_DAY);
+    }
+
+    function formatKey(monthZeroBased, day) {
+      const m = String(monthZeroBased + 1).padStart(2, '0');
+      const d = String(day).padStart(2, '0');
+      return `${m}-${d}`;
+    }
+
+    /**
+     * Retorna um mapa de feriados para o ano solicitado: { "MM-DD": "Nome do Feriado" }
+     */
+    function getHolidaysForYear(year) {
+      const holidays = {
+        '01-01': 'Confraternização Universal (Ano Novo)',
+        '04-21': 'Tiradentes',
+        '05-01': 'Dia Mundial do Trabalho',
+        '09-07': 'Independência do Brasil',
+        '10-12': 'Nossa Senhora Aparecida',
+        '11-02': 'Finados',
+        '11-15': 'Proclamação da República',
+        '11-20': 'Dia Nacional de Zumbi e da Consciência Negra',
+        '12-14': 'Feriado Municipal (Aniversário da Cidade)',
+        '12-25': 'Natal'
+      };
+
+      // Feriados móveis baseados na Páscoa
+      const easter = getEasterDate(year);
+      const carnivalTue = addDaysUTC(easter, -47);
+      const goodFriday = addDaysUTC(easter, -2);
+      const corpusChristi = addDaysUTC(easter, 60);
+
+      holidays[formatKey(carnivalTue.getUTCMonth(), carnivalTue.getUTCDate())] = 'Carnaval';
+      holidays[formatKey(goodFriday.getUTCMonth(), goodFriday.getUTCDate())] = 'Sexta-feira Santa (Paixão de Cristo)';
+      holidays[formatKey(easter.getUTCMonth(), easter.getUTCDate())] = 'Páscoa';
+      holidays[formatKey(corpusChristi.getUTCMonth(), corpusChristi.getUTCDate())] = 'Corpus Christi';
+
+      return holidays;
+    }
+
+    // =========================================================================
+    // 3. UPLOAD E PERSISTÊNCIA DO LOGO NO CABEÇALHO
+    // =========================================================================
+    const logoInput = document.getElementById('logoInput');
+    const logoBox = document.getElementById('logoBox');
+    const logoPreview = document.getElementById('logoPreview');
+    const logoPlaceholder = document.getElementById('logoPlaceholder');
+    const removeLogoBtn = document.getElementById('removeLogoBtn');
+
+    function loadSavedLogo() {
+      try {
+        const savedLogo = localStorage.getItem('escala_empresa_logo');
+        if (savedLogo) {
+          logoPreview.src = savedLogo;
+          logoPreview.classList.remove('hidden');
+          logoPlaceholder.classList.add('hidden');
+          removeLogoBtn.classList.remove('hidden');
+          logoBox.classList.remove('border-dashed');
+          logoBox.classList.add('bg-white', 'border-white');
+        }
+      } catch (e) {
+        console.warn('Não foi possível acessar o armazenamento local para o logo.', e);
+      }
+    }
+
+    logoBox.addEventListener('click', () => {
+      logoInput.click();
+    });
+
+    logoInput.addEventListener('change', (event) => {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        // Redimensiona via canvas para não estourar o limite do localStorage
+        const img = new Image();
+        img.onload = function () {
+          const canvas = document.createElement('canvas');
+          const maxDim = 240;
+          let w = img.width;
+          let h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w > h) {
+              h = Math.round((h * maxDim) / w);
+              w = maxDim;
+            } else {
+              w = Math.round((w * maxDim) / h);
+              h = maxDim;
+            }
+          }
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          const compressedDataUrl = canvas.toDataURL('image/png');
+
+          logoPreview.src = compressedDataUrl;
+          logoPreview.classList.remove('hidden');
+          logoPlaceholder.classList.add('hidden');
+          removeLogoBtn.classList.remove('hidden');
+          logoBox.classList.remove('border-dashed');
+          logoBox.classList.add('bg-white', 'border-white');
+
+          try {
+            localStorage.setItem('escala_empresa_logo', compressedDataUrl);
+          } catch (err) {
+            console.warn('Erro ao salvar logo no navegador:', err);
+          }
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    removeLogoBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      logoPreview.src = '';
+      logoPreview.classList.add('hidden');
+      logoPlaceholder.classList.remove('hidden');
+      removeLogoBtn.classList.add('hidden');
+      logoBox.classList.add('border-dashed');
+      logoBox.classList.remove('bg-white', 'border-white');
+      logoInput.value = '';
+      try {
+        localStorage.removeItem('escala_empresa_logo');
+      } catch (err) {}
+    });
+
+    // =========================================================================
+    // 4. RENDERIZAÇÃO DA ESCALA (TABELA GERAL E CALENDÁRIO INDIVIDUAL)
+    // =========================================================================
+    const monthSelect = document.getElementById('monthSelect');
+    const yearSelect = document.getElementById('yearSelect');
+    const tableHeaderTitle = document.getElementById('tableHeaderTitle');
+    const scheduleTableBody = document.getElementById('scheduleTableBody');
+    const monthHolidaysCard = document.getElementById('monthHolidaysCard');
+    const monthHolidaysList = document.getElementById('monthHolidaysList');
+    const allTeamsView = document.getElementById('allTeamsView');
+    const singleTeamView = document.getElementById('singleTeamView');
+
+    // Atualiza seletor de anos dinamicamente (permite navegar para qualquer ano futuro sem limite)
+    function updateYearSelectOptions() {
+      const startYear = 2026;
+      const endYear = Math.max(2050, currentYear + 10);
+      yearSelect.innerHTML = '';
+      for (let y = startYear; y <= endYear; y++) {
+        const opt = document.createElement('option');
+        opt.value = y;
+        opt.textContent = y;
+        yearSelect.appendChild(opt);
+      }
+    }
+
+    // Configuração de cores por turma (Trabalho vs. Folga com a cor da própria turma)
+    const TEAM_STYLES = {
+      VERMELHA: {
+        workBadge: 'bg-[#dc2626] text-white',
+        offBadge: 'bg-red-100 text-red-700 border border-red-300'
+      },
+      AMARELA: {
+        workBadge: 'bg-[#eab308] text-slate-950',
+        offBadge: 'bg-amber-100 text-amber-800 border border-amber-300'
+      },
+      AZUL: {
+        workBadge: 'bg-[#2563eb] text-white',
+        offBadge: 'bg-blue-100 text-blue-700 border border-blue-300'
+      },
+      VERDE: {
+        workBadge: 'bg-[#16a34a] text-white',
+        offBadge: 'bg-emerald-100 text-emerald-700 border border-emerald-300'
+      }
+    };
+
+    function renderBadge(status, teamKey) {
+      const styles = TEAM_STYLES[teamKey];
+      if (status === 'F') {
+        return `<span class="inline-block px-2.5 py-0.5 rounded-md ${styles.offBadge} font-black text-xs shadow-2xs">F</span>`;
+      }
+      const label = status === 'D' ? 'D (06h-18h)' : 'N (18h-06h)';
+      const shortLabel = status === 'D' ? 'D 06-18' : 'N 18-06';
+      return `
+        <span class="inline-block px-1.5 sm:px-2.5 py-0.5 rounded-md ${styles.workBadge} font-bold text-[10px] sm:text-xs shadow-2xs whitespace-nowrap">
+          <span class="hidden sm:inline">${label}</span>
+          <span class="sm:hidden">${shortLabel}</span>
+        </span>
+      `;
+    }
+
+    function renderApp() {
+      updateYearSelectOptions();
+      monthSelect.value = currentMonth;
+      yearSelect.value = currentYear;
+
+      const monthName = MONTHS_PT[currentMonth];
+      const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+      const yearHolidays = getHolidaysForYear(currentYear);
+
+      // Atualiza lista de feriados do mês
+      const holidaysInCurrentMonth = [];
+      for (let d = 1; d <= daysInMonth; d++) {
+        const key = formatKey(currentMonth, d);
+        if (yearHolidays[key]) {
+          holidaysInCurrentMonth.push({ day: d, name: yearHolidays[key] });
+        }
+      }
+
+      if (holidaysInCurrentMonth.length > 0) {
+        monthHolidaysCard.classList.remove('hidden');
+        monthHolidaysList.innerHTML = holidaysInCurrentMonth
+          .map(h => `<li><strong>Dia ${String(h.day).padStart(2, '0')}:</strong> ${h.name}</li>`)
+          .join('');
+      } else {
+        monthHolidaysCard.classList.add('hidden');
+      }
+
+      // Alterna entre Visão Geral (Tabela) e Visão Individual (Calendário)
+      if (selectedTeam === 'ALL') {
+        allTeamsView.classList.remove('hidden');
+        singleTeamView.classList.add('hidden');
+        renderAllTeamsTable(daysInMonth, monthName, yearHolidays);
+      } else {
+        allTeamsView.classList.add('hidden');
+        singleTeamView.classList.remove('hidden');
+        renderSingleTeamCalendar(daysInMonth, monthName, yearHolidays);
+      }
+    }
+
+    function renderAllTeamsTable(daysInMonth, monthName, yearHolidays) {
+      // Se for Dezembro de 2026, destaca que a nova escala inicia dia 16 (mas mostra o mês completo ou a partir do dia 1)
+      tableHeaderTitle.textContent = `${monthName} ${currentYear}`;
+      
+      let rowsHtml = '';
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dateObj = new Date(Date.UTC(currentYear, currentMonth, d));
+        const weekdayIdx = dateObj.getUTCDay();
+        const weekdayStr = WEEKDAYS_PT[weekdayIdx];
+        const isWeekend = weekdayIdx === 0 || weekdayIdx === 6;
+
+        const key = formatKey(currentMonth, d);
+        const holidayName = yearHolidays[key] || null;
+        const shifts = getShiftForDate(currentYear, currentMonth, d);
+
+        // Estilo da linha: destaque especial para feriado e leve sombreado para fim de semana
+        let rowBg = 'bg-white hover:bg-slate-50';
+        if (holidayName) {
+          rowBg = 'bg-amber-50/90 hover:bg-amber-100/80';
+        } else if (isWeekend) {
+          rowBg = 'bg-slate-50/90 hover:bg-slate-100/80';
+        }
+
+        // Indicador de feriado abaixo do número do dia
+        const holidayTag = holidayName
+          ? `<span class="block text-[9px] font-extrabold text-amber-700 leading-none mt-0.5" title="${holidayName}">★ FERIADO</span>`
+          : '';
+
+        rowsHtml += `
+          <tr onclick="openDayModal(${currentYear}, ${currentMonth}, ${d})" class="${rowBg} cursor-pointer transition">
+            <td class="py-2 px-1 font-extrabold text-slate-900 border-r border-slate-200">
+              ${String(d).padStart(2, '0')}
+              ${holidayTag}
+            </td>
+            <td class="py-2 px-1 font-bold text-[11px] ${isWeekend ? 'text-sky-700' : 'text-slate-500'} border-r border-slate-200">
+              ${weekdayStr}
+            </td>
+            <td class="py-2 px-1 border-r border-slate-200">
+              ${renderBadge(shifts.VERMELHA, 'VERMELHA')}
+            </td>
+            <td class="py-2 px-1 border-r border-slate-200">
+              ${renderBadge(shifts.AMARELA, 'AMARELA')}
+            </td>
+            <td class="py-2 px-1 border-r border-slate-200">
+              ${renderBadge(shifts.AZUL, 'AZUL')}
+            </td>
+            <td class="py-2 px-1">
+              ${renderBadge(shifts.VERDE, 'VERDE')}
+            </td>
+          </tr>
+        `;
+      }
+      scheduleTableBody.innerHTML = rowsHtml;
+    }
+
+    function renderSingleTeamCalendar(daysInMonth, monthName, yearHolidays) {
+      const teamConfig = {
+        VERMELHA: {
+          title: `TURMA VERMELHA • ${monthName} ${currentYear}`,
+          desc: 'Turno Diurno: 06:00 às 18:00',
+          bannerBg: 'bg-[#dc2626]',
+          workCellBg: 'bg-red-600 text-white',
+          offCellBg: 'bg-red-50/90 text-red-950',
+          offBadgeClass: 'bg-red-100 text-red-700 border border-red-300',
+          workBadgeText: 'TRAB (D)'
+        },
+        AMARELA: {
+          title: `TURMA AMARELA • ${monthName} ${currentYear}`,
+          desc: 'Turno Noturno: 18:00 às 06:00',
+          bannerBg: 'bg-[#eab308] !text-slate-950',
+          workCellBg: 'bg-amber-400 text-slate-950',
+          offCellBg: 'bg-amber-50/90 text-amber-950',
+          offBadgeClass: 'bg-amber-100 text-amber-800 border border-amber-300',
+          workBadgeText: 'TRAB (N)'
+        },
+        AZUL: {
+          title: `TURMA AZUL • ${monthName} ${currentYear}`,
+          desc: 'Turno Diurno: 06:00 às 18:00',
+          bannerBg: 'bg-[#2563eb]',
+          workCellBg: 'bg-blue-600 text-white',
+          offCellBg: 'bg-blue-50/90 text-blue-950',
+          offBadgeClass: 'bg-blue-100 text-blue-700 border border-blue-300',
+          workBadgeText: 'TRAB (D)'
+        },
+        VERDE: {
+          title: `TURMA VERDE • ${monthName} ${currentYear}`,
+          desc: 'Turno Noturno: 18:00 às 06:00',
+          bannerBg: 'bg-[#16a34a]',
+          workCellBg: 'bg-emerald-600 text-white',
+          offCellBg: 'bg-emerald-50/90 text-emerald-950',
+          offBadgeClass: 'bg-emerald-100 text-emerald-700 border border-emerald-300',
+          workBadgeText: 'TRAB (N)'
+        }
+      };
+
+      const cfg = teamConfig[selectedTeam];
+      const banner = document.getElementById('singleTeamBanner');
+      banner.className = `px-4 py-3 text-white flex items-center justify-between ${cfg.bannerBg}`;
+      document.getElementById('singleTeamTitle').textContent = cfg.title;
+      document.getElementById('singleTeamShiftDesc').textContent = cfg.desc;
+
+      const firstWeekday = new Date(Date.UTC(currentYear, currentMonth, 1)).getUTCDay();
+      let cellsHtml = '';
+      let workDaysCount = 0;
+
+      // Células vazias antes do dia 1
+      for (let i = 0; i < firstWeekday; i++) {
+        cellsHtml += `<div class="bg-slate-50 min-h-[74px] sm:min-h-[86px]"></div>`;
+      }
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const shifts = getShiftForDate(currentYear, currentMonth, d);
+        const status = shifts[selectedTeam];
+        const isWorking = status !== 'F';
+        if (isWorking) workDaysCount++;
+
+        const key = formatKey(currentMonth, d);
+        const holidayName = yearHolidays[key] || null;
+
+        const cellBg = isWorking ? cfg.workCellBg : cfg.offCellBg;
+        const holidayBorder = holidayName ? 'ring-2 ring-inset ring-amber-400' : '';
+
+        cellsHtml += `
+          <button 
+            type="button"
+            onclick="openDayModal(${currentYear}, ${currentMonth}, ${d})"
+            class="${cellBg} ${holidayBorder} min-h-[74px] sm:min-h-[86px] p-1.5 flex flex-col justify-between text-left transition hover:opacity-90 active:scale-95 relative"
+          >
+            <div class="flex items-center justify-between w-full">
+              <span class="text-sm sm:text-base font-extrabold leading-none">${d}</span>
+              ${holidayName ? `<span class="text-[10px] font-black px-1 rounded bg-amber-300 text-amber-950" title="${holidayName}">★</span>` : ''}
+            </div>
+
+            ${holidayName ? `<span class="text-[9px] leading-tight font-bold line-clamp-1 ${isWorking ? 'text-white/95' : 'text-amber-800'}">${holidayName}</span>` : ''}
+
+            <div class="w-full text-center mt-1">
+              ${isWorking 
+                ? `<span class="block text-[10px] sm:text-xs font-extrabold tracking-tight bg-black/15 rounded py-0.5">${cfg.workBadgeText}</span>`
+                : `<span class="block text-[10px] sm:text-xs font-black ${cfg.offBadgeClass} rounded py-0.5">F • FOLGA</span>`
+              }
+            </div>
+          </button>
+        `;
+      }
+
+      document.getElementById('singleTeamStats').textContent = `${workDaysCount} dias trab. / ${daysInMonth - workDaysCount} folgas`;
+      document.getElementById('calendarGrid').innerHTML = cellsHtml;
+    }
+
+    // =========================================================================
+    // 5. MODAL DE DETALHES DO DIA
+    // =========================================================================
+    const dayModal = document.getElementById('dayModal');
+
+    window.openDayModal = function (year, month, day) {
+      const dateObj = new Date(Date.UTC(year, month, day));
+      const weekdayStr = WEEKDAYS_PT[dateObj.getUTCDay()];
+      const shifts = getShiftForDate(year, month, day);
+      const yearHolidays = getHolidaysForYear(year);
+      const holidayName = yearHolidays[formatKey(month, day)];
+
+      document.getElementById('modalDateBadge').textContent = `${weekdayStr} • ${String(day).padStart(2, '0')} DE ${MONTHS_PT[month]} DE ${year}`;
+      document.getElementById('modalTitle').textContent = holidayName ? 'Dia de Feriado (Escala Normal)' : 'Escala Operacional do Dia';
+
+      const modalHolidayBox = document.getElementById('modalHolidayBox');
+      if (holidayName) {
+        modalHolidayBox.classList.remove('hidden');
+        document.getElementById('modalHolidayName').textContent = holidayName;
+      } else {
+        modalHolidayBox.classList.add('hidden');
+      }
+
+      const teamsInfo = [
+        { name: 'Turma Vermelha', status: shifts.VERMELHA, dot: 'bg-red-600' },
+        { name: 'Turma Amarela',  status: shifts.AMARELA,  dot: 'bg-amber-400' },
+        { name: 'Turma Azul',     status: shifts.AZUL,     dot: 'bg-blue-600' },
+        { name: 'Turma Verde',    status: shifts.VERDE,    dot: 'bg-emerald-600' }
+      ];
+
+      document.getElementById('modalTeamsList').innerHTML = teamsInfo.map(t => {
+        const statusLabel = t.status === 'D' ? 'Diurno (06:00 às 18:00)' : t.status === 'N' ? 'Noturno (18:00 às 06:00)' : 'Folga';
+        const statusStyle = t.status === 'F' ? 'text-emerald-700 font-bold bg-emerald-50 px-2 py-0.5 rounded' : 'text-slate-900 font-extrabold bg-slate-100 px-2 py-0.5 rounded';
+        return `
+          <div class="flex items-center justify-between p-2 rounded-xl border border-slate-200">
+            <div class="flex items-center gap-2">
+              <span class="w-3 h-3 rounded-full ${t.dot}"></span>
+              <span class="font-bold text-slate-800">${t.name}</span>
+            </div>
+            <span class="${statusStyle}">${statusLabel}</span>
+          </div>
+        `;
+      }).join('');
+
+      dayModal.classList.remove('hidden');
+      dayModal.classList.add('flex');
+    };
+
+    function closeDayModal() {
+      dayModal.classList.add('hidden');
+      dayModal.classList.remove('flex');
+    }
+
+    document.getElementById('closeModalBtn').addEventListener('click', closeDayModal);
+    document.getElementById('modalOkBtn').addEventListener('click', closeDayModal);
+    dayModal.addEventListener('click', (e) => {
+      if (e.target === dayModal) closeDayModal();
+    });
+
+    // =========================================================================
+    // 6. EVENTOS DE NAVEGAÇÃO E FILTROS
+    // =========================================================================
+    document.getElementById('prevMonthBtn').addEventListener('click', () => {
+      if (currentMonth === 0) {
+        if (currentYear > 2026) {
+          currentYear--;
+          currentMonth = 11;
+        }
+      } else {
+        currentMonth--;
+      }
+      renderApp();
+    });
+
+    document.getElementById('nextMonthBtn').addEventListener('click', () => {
+      if (currentMonth === 11) {
+        currentYear++;
+        currentMonth = 0;
+      } else {
+        currentMonth++;
+      }
+      renderApp();
+    });
+
+    monthSelect.addEventListener('change', (e) => {
+      currentMonth = parseInt(e.target.value, 10);
+      renderApp();
+    });
+
+    yearSelect.addEventListener('change', (e) => {
+      currentYear = parseInt(e.target.value, 10);
+      renderApp();
+    });
+
+    document.getElementById('todayBtn').addEventListener('click', () => {
+      currentYear = 2026;
+      currentMonth = 11; // Dezembro 2026
+      renderApp();
+    });
+
+    // Botões de filtro de turma
+    document.querySelectorAll('.team-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        selectedTeam = btn.getAttribute('data-team');
+        
+        // Atualiza visual dos botões
+        document.querySelectorAll('.team-btn').forEach(b => {
+          b.classList.remove('ring-2', 'ring-offset-1', 'ring-slate-900', 'scale-[1.02]');
+        });
+        btn.classList.add('ring-2', 'ring-offset-1', 'ring-slate-900', 'scale-[1.02]');
+        
+        renderApp();
+      });
+    });
+
+    // Inicialização ao carregar a página
+    window.onload = function () {
+      loadSavedLogo();
+      renderApp();
+      setupPWA();
+    };
+
+    // =========================================================================
+    // 7. CONFIGURAÇÃO PWA (INSTALAÇÃO COMO APP NO CELULAR)
+    // =========================================================================
+    function setupPWA() {
+      // Gera um ícone SVG embutido para a tela inicial do celular
+      const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="100" fill="#0b2545"/><text x="50%" y="44%" dominant-baseline="middle" text-anchor="middle" fill="#38bdf8" font-family="sans-serif" font-weight="bold" font-size="95">ESCALA</text><text x="50%" y="66%" dominant-baseline="middle" text-anchor="middle" fill="#ffffff" font-family="sans-serif" font-weight="bold" font-size="75">4 TURMAS</text></svg>`;
+      const iconUrl = 'data:image/svg+xml;base64,' + btoa(svgIcon);
+
+      const manifest = {
+        name: 'Escala de Revezamento - 4 Turmas',
+        short_name: 'Escala 12h',
+        start_url: '.',
+        display: 'standalone',
+        background_color: '#0b2545',
+        theme_color: '#0b2545',
+        icons: [
+          { src: iconUrl, sizes: '192x192', type: 'image/svg+xml' },
+          { src: iconUrl, sizes: '512x512', type: 'image/svg+xml' }
+        ]
+      };
+
+      const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+      const manifestLink = document.getElementById('pwa-manifest');
+      if (manifestLink) {
+        manifestLink.setAttribute('href', URL.createObjectURL(manifestBlob));
+      }
+    }
+  </script>
+</body>
+</html>
