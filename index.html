@@ -448,13 +448,9 @@
       };
 
       const easter = calculateEaster(year);
-      const carnavalSeg = addDaysUTC(easter, -48);
-      const carnavalTer = addDaysUTC(easter, -47);
       const sextaSanta  = addDaysUTC(easter, -2);
       const corpusChristi = addDaysUTC(easter, 60);
 
-      holidays[formatKey(carnavalSeg.getUTCMonth(), carnavalSeg.getUTCDate())] = 'Carnaval (Ponto Facultativo)';
-      holidays[formatKey(carnavalTer.getUTCMonth(), carnavalTer.getUTCDate())] = 'Carnaval';
       holidays[formatKey(sextaSanta.getUTCMonth(), sextaSanta.getUTCDate())]   = 'Sexta-feira Santa (Paixão de Cristo)';
       holidays[formatKey(corpusChristi.getUTCMonth(), corpusChristi.getUTCDate())] = 'Corpus Christi';
 
