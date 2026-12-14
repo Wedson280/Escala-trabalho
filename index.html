@@ -41,7 +41,7 @@
       
       <!-- ÁREA INTERATIVA PARA UPLOAD E DOWNLOAD DO LOGO -->
       <div class="relative shrink-0 flex flex-col items-center gap-1">
-        <input type="file" id="logoInput" accept="image/png, image/jpeg, image/webp, image/*" class="sr-only" />
+        <input type="file" id="logoInput" accept="image/*" class="sr-only" />
         <label 
           for="logoInput"
           id="logoBox" 
@@ -55,14 +55,14 @@
           </div>
         </label>
 
-        <!-- Botão para baixar/salvar o logo atual -->
+        <!-- Botão de ajuda/opções caso o navegador bloqueie a galeria -->
         <button
-          id="downloadLogoBtn"
+          id="logoOptionsBtn"
           type="button"
-          title="Baixar logo"
+          title="Opções do logo"
           class="px-2 py-0.5 rounded-md bg-sky-500/90 hover:bg-sky-400 text-slate-950 text-[10px] font-extrabold tracking-tight shadow transition cursor-pointer"
         >
-          Baixar Logo
+          Logo / Ajuda
         </button>
 
         <button 
@@ -161,20 +161,20 @@
           </button>
         </div>
         
-        <div class="grid grid-cols-5 gap-1 sm:gap-2 w-full" id="teamFilterGroup">
-          <button type="button" data-team="ALL" class="team-btn active-team py-2 px-0.5 sm:px-1 rounded-xl text-[9px] sm:text-xs font-extrabold border-2 border-[#0b2545] bg-[#0b2545] text-white transition text-center truncate">
+        <div class="grid grid-cols-[0.95fr_1.3fr_1.2fr_0.75fr_0.85fr] sm:grid-cols-5 gap-1 sm:gap-2 w-full" id="teamFilterGroup">
+          <button type="button" data-team="ALL" class="team-btn active-team py-2 px-0.5 sm:px-1 rounded-xl text-[9.5px] sm:text-xs font-extrabold border-2 border-[#0b2545] bg-[#0b2545] text-white transition text-center whitespace-nowrap">
             TODAS
           </button>
-          <button type="button" data-team="VERMELHA" class="team-btn py-2 px-0.5 sm:px-1 rounded-xl text-[9px] sm:text-xs font-extrabold border-2 border-red-200 bg-red-50 text-red-700 hover:bg-red-100 transition text-center truncate">
+          <button type="button" data-team="VERMELHA" class="team-btn py-2 px-0.5 sm:px-1 rounded-xl text-[9.5px] sm:text-xs font-extrabold border-2 border-red-200 bg-red-50 text-red-700 hover:bg-red-100 transition text-center whitespace-nowrap">
             VERMELHA
           </button>
-          <button type="button" data-team="AMARELA" class="team-btn py-2 px-0.5 sm:px-1 rounded-xl text-[9px] sm:text-xs font-extrabold border-2 border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100 transition text-center truncate">
+          <button type="button" data-team="AMARELA" class="team-btn py-2 px-0.5 sm:px-1 rounded-xl text-[9.5px] sm:text-xs font-extrabold border-2 border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100 transition text-center whitespace-nowrap">
             AMARELA
           </button>
-          <button type="button" data-team="AZUL" class="team-btn py-2 px-0.5 sm:px-1 rounded-xl text-[9px] sm:text-xs font-extrabold border-2 border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-100 transition text-center truncate">
+          <button type="button" data-team="AZUL" class="team-btn py-2 px-0.5 sm:px-1 rounded-xl text-[9.5px] sm:text-xs font-extrabold border-2 border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-100 transition text-center whitespace-nowrap">
             AZUL
           </button>
-          <button type="button" data-team="VERDE" class="team-btn py-2 px-0.5 sm:px-1 rounded-xl text-[9px] sm:text-xs font-extrabold border-2 border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 transition text-center truncate">
+          <button type="button" data-team="VERDE" class="team-btn py-2 px-0.5 sm:px-1 rounded-xl text-[9.5px] sm:text-xs font-extrabold border-2 border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 transition text-center whitespace-nowrap">
             VERDE
           </button>
         </div>
@@ -272,20 +272,20 @@
       <p class="font-bold text-slate-800">Resumo dos Turnos e Regras:</p>
       <p>• <strong>Diurno (D):</strong> 06:00 às 18:00 (Turmas Vermelha e Azul)</p>
       <p>• <strong>Noturno (N):</strong> 18:00 às 06:00 (Turmas Amarela e Verde)</p>
-      <p>• <strong>Feriados:</strong> Nos feriados nacionais e no feriado municipal (14 de Dezembro), as turmas escaladas trabalham normalmente conforme o ciclo de 14 dias.</p>
+      <p>• <strong>Escala Contínua:</strong> O ciclo segue ininterruptamente inclusive em finais de semana e feriados.</p>
     </footer>
 
   </main>
 
-  <!-- MODAL PARA DETALHES DO DIA / FERIADO -->
+  <!-- MODAL DE DETALHES DO DIA -->
   <div id="dayModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-slate-200 space-y-4">
       <div class="flex items-start justify-between gap-2">
         <div>
-          <span id="modalDateBadge" class="inline-block text-[11px] font-extrabold uppercase px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 mb-1">
-            14 DE DEZEMBRO DE 2026
+          <span id="modalDateBadge" class="inline-block text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-800 mb-1">
+            DATA
           </span>
-          <h3 id="modalTitle" class="text-base font-extrabold text-slate-900">Detalhes do Dia</h3>
+          <h3 id="modalTitle" class="text-lg font-extrabold text-slate-900">Detalhes do Dia</h3>
         </div>
         <button id="closeModalBtn" type="button" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold flex items-center justify-center">✕</button>
       </div>
@@ -295,7 +295,7 @@
       </div>
 
       <div id="modalTeamsList" class="space-y-2 text-xs">
-        <!-- Detalhes das 4 turmas -->
+        <!-- Preenchido via JS -->
       </div>
 
       <button id="modalOkBtn" type="button" class="w-full py-2.5 rounded-xl bg-[#0b2545] hover:bg-[#134074] text-white font-bold text-sm transition">
@@ -304,23 +304,35 @@
     </div>
   </div>
 
-  <!-- MODAL DE AJUDA CASO O NAVEGADOR BLOQUEIE A GALERIA -->
+  <!-- MODAL DE OPÇÕES DO LOGO / PERMISSÃO DE GALERIA -->
   <div id="permModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-slate-200 space-y-3">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-slate-200 space-y-3.5">
       <div class="flex items-start justify-between gap-2">
-        <h3 class="text-base font-extrabold text-slate-900">Permissão de Galeria no Celular</h3>
+        <h3 class="text-base font-extrabold text-slate-900">Configurar ou Baixar Logo</h3>
         <button id="closePermModalBtn" type="button" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold flex items-center justify-center">✕</button>
       </div>
-      <p class="text-xs text-slate-700 leading-relaxed">
-        Se aparecer <strong>"Permissão negada"</strong> ao escolher a foto, isso acontece porque o link foi aberto dentro do navegador interno do WhatsApp ou o navegador está sem permissão de fotos:
-      </p>
-      <ul class="text-xs text-slate-700 space-y-1.5 pl-4 list-disc">
-        <li>Toque nos <strong>3 pontinhos (⋮)</strong> no canto superior e escolha <strong>"Abrir no Chrome"</strong> (ou Safari).</li>
-        <li>Ou vá em <strong>Configurações do Celular → Apps → Chrome → Permissões</strong> e libere <strong>Fotos e vídeos</strong>.</li>
-      </ul>
-      <button id="permModalOkBtn" type="button" class="w-full py-2.5 rounded-xl bg-[#0b2545] hover:bg-[#134074] text-white font-bold text-sm transition">
-        Entendi
-      </button>
+
+      <div class="bg-amber-50 border border-amber-200 rounded-xl p-2.5 text-[11px] text-amber-950 space-y-1">
+        <p class="font-bold">Por que apareceu "permissões negadas"?</p>
+        <p>O navegador <strong>Brave</strong> no Android está sem permissão de acesso às fotos nas configurações do celular. Para liberar: <strong>Configurações do Celular → Apps → Brave → Permissões → Fotos e vídeos</strong>.</p>
+      </div>
+
+      <div class="space-y-1.5">
+        <label for="logoUrlInput" class="block text-xs font-bold text-slate-700">Ou cole o link (URL) da imagem do logo:</label>
+        <div class="flex gap-1.5">
+          <input id="logoUrlInput" type="url" placeholder="https://exemplo.com/logo.png" class="flex-1 min-w-0 text-xs border border-slate-300 rounded-xl px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+          <button id="applyLogoUrlBtn" type="button" class="px-3 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs shrink-0">Aplicar</button>
+        </div>
+      </div>
+
+      <div class="pt-1 flex gap-2">
+        <button id="downloadLogoBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs transition">
+          Baixar PNG Atual
+        </button>
+        <button id="permModalOkBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-[#0b2545] hover:bg-[#134074] text-white font-bold text-xs transition">
+          Fechar
+        </button>
+      </div>
     </div>
   </div>
 
@@ -431,6 +443,9 @@
     const logoPlaceholder = document.getElementById('logoPlaceholder');
     const removeLogoBtn = document.getElementById('removeLogoBtn');
     const downloadLogoBtn = document.getElementById('downloadLogoBtn');
+    const logoOptionsBtn = document.getElementById('logoOptionsBtn');
+    const logoUrlInput = document.getElementById('logoUrlInput');
+    const applyLogoUrlBtn = document.getElementById('applyLogoUrlBtn');
     const permModal = document.getElementById('permModal');
 
     function showPermHelpModal() {
@@ -443,10 +458,26 @@
       permModal.classList.remove('flex');
     }
 
+    logoOptionsBtn.addEventListener('click', showPermHelpModal);
     document.getElementById('closePermModalBtn').addEventListener('click', hidePermHelpModal);
     document.getElementById('permModalOkBtn').addEventListener('click', hidePermHelpModal);
     permModal.addEventListener('click', (e) => {
       if (e.target === permModal) hidePermHelpModal();
+    });
+
+    applyLogoUrlBtn.addEventListener('click', () => {
+      const url = logoUrlInput.value.trim();
+      if (!url) return;
+      logoPreview.src = url;
+      logoPreview.classList.remove('hidden');
+      logoPlaceholder.classList.add('hidden');
+      removeLogoBtn.classList.remove('hidden');
+      logoBox.classList.remove('border-dashed', 'bg-white/15');
+      logoBox.classList.add('bg-white', 'border-white');
+      try {
+        localStorage.setItem('escala_empresa_logo', url);
+      } catch (err) {}
+      hidePermHelpModal();
     });
 
     function getDefaultLogoDataUrl() {
