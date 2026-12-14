@@ -45,11 +45,11 @@
         <button 
           id="logoBox" 
           type="button"
-          title="Clique para inserir o logo da empresa"
-          class="w-16 h-16 sm:w-20 sm:h-20 rounded-xl bg-white/15 hover:bg-white/25 border-2 border-dashed border-white/40 flex flex-col items-center justify-center text-center p-1 transition overflow-hidden group cursor-pointer shadow-inner"
+          title="Clique para alterar o logo da empresa"
+          class="w-16 h-16 sm:w-20 sm:h-20 rounded-xl bg-white border-2 border-white flex flex-col items-center justify-center text-center p-1 transition overflow-hidden group cursor-pointer shadow-inner"
         >
-          <img id="logoPreview" src="" alt="Logo" class="hidden w-full h-full object-contain rounded-lg" />
-          <div id="logoPlaceholder" class="flex flex-col items-center justify-center">
+          <img id="logoPreview" src="./logo.png" alt="Logo" class="w-full h-full object-contain rounded-lg" onerror="handleDefaultLogoError()" />
+          <div id="logoPlaceholder" class="hidden flex-col items-center justify-center">
             <span class="text-[11px] sm:text-xs font-extrabold tracking-wider leading-tight text-white/90">LOGO<br/>HERE</span>
             <span class="text-[9px] text-sky-200 mt-0.5 group-hover:underline">Alterar</span>
           </div>
@@ -68,7 +68,7 @@
         <button 
           id="removeLogoBtn" 
           type="button"
-          title="Remover logo"
+          title="Restaurar logo padrão"
           class="hidden absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-red-600 text-white text-xs font-bold flex items-center justify-center shadow hover:bg-red-700"
         >×</button>
       </div>
@@ -236,6 +236,37 @@
 
     <!-- VISUALIZAÇÃO 2: CALENDÁRIO INDIVIDUAL DA TURMA SELECIONADA -->
     <section id="singleTeamView" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden w-full min-w-0">
+      <div id="singleTeamBanner" class="px-4 py-3 text-white flex items-center justify-between bg-[#dc2626]">
+        <div>
+          <h2 id="singleTeamTitle" class="text-sm sm:text-base font-extrabold uppercase tracking-wide">
+            TURMA VERMELHA
+          </h2>
+          <p id="singleTeamShiftDesc" class="text-xs opacity-90 font-medium">
+            Turno Diurno: 06:00 às 18:00
+          </p>
+        </div>
+        <div id="singleTeamStats" class="text-right text-xs font-bold bg-black/20 px-3 py-1.5 rounded-xl">
+          <!-- Contador de dias trabalhados / folgas -->
+        </div>
+      </div>
+
+      <!-- Cabeçalho dos dias da semana -->
+      <div class="grid grid-cols-7 bg-slate-100 border-b border-slate-200 text-center text-[11px] font-extrabold text-slate-600 py-2">
+        <div class="text-red-600">DOM</div>
+        <div>SEG</div>
+        <div>TER</div>
+        <div>QUA</div>
+        <div>QUI</div>
+        <div>SEX</div>
+        <div class="text-sky-700">SÁB</div>
+      </div>
+
+      <!-- Grade de dias do mês -->
+      <div id="calendarGrid" class="grid grid-cols-7 gap-px bg-slate-200">
+        <!-- Células do calendário geradas via JavaScript -->
+      </div>
+    </section>
+
     <!-- RODAPÉ INFORMATIVO -->
     <footer class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 text-xs text-slate-600 space-y-1.5">
       <p class="font-bold text-slate-800">Resumo dos Turnos e Regras:</p>
@@ -278,6 +309,103 @@
   </div>
 
   <script>
+    // =========================================================================
+    // 1. CONSTANTES, ESTADO INICIAL E LÓGICA DO CICLO DE 14 DIAS (4 TURMAS)
+    // =========================================================================
+    const MONTHS_PT = [
+      'JANEIRO', 'FEVEREIRO', 'MARÇO', 'ABRIL', 'MAIO', 'JUNHO',
+      'JULHO', 'AGOSTO', 'SETEMBRO', 'OUTUBRO', 'NOVEMBRO', 'DEZEMBRO'
+    ];
+    const WEEKDAYS_PT = ['DOM', 'SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SÁB'];
+
+    // Marco Zero: 16 de Dezembro de 2026 (Dia 0 do ciclo de 14 dias)
+    const ANCHOR_UTC = Date.UTC(2026, 11, 16);
+    const MS_PER_DAY = 24 * 60 * 60 * 1000;
+
+    // Padrão de 14 dias: 2 Trab + 3 Folga / 2 Trab + 2 Folga / 3 Trab + 2 Folga
+    // Turmas Vermelha & Amarela iniciam o bloco de 2 dias em 16/12/2026 (índice 0)
+    // Turmas Azul & Verde estão deslocadas em 7 dias (índice 7, iniciam o bloco de 3 dias em 16/12/2026)
+    const CYCLE_14_PATTERN = [1, 1, 0, 0, 0, 1, 1, 0, 0, 1, 1, 1, 0, 0];
+
+    let currentYear = 2026;
+    let currentMonth = 11; // Dezembro (0-indexado)
+    let selectedTeam = 'ALL';
+
+    function getShiftForDate(year, month, day) {
+      const targetUtc = Date.UTC(year, month, day);
+      const diffDays = Math.floor((targetUtc - ANCHOR_UTC) / MS_PER_DAY);
+
+      const idxVA = ((diffDays % 14) + 14) % 14;
+      const idxAZ = (((diffDays + 7) % 14) + 14) % 14;
+
+      const workVA = CYCLE_14_PATTERN[idxVA] === 1;
+      const workAZ = CYCLE_14_PATTERN[idxAZ] === 1;
+
+      return {
+        VERMELHA: workVA ? 'D' : 'F',
+        AMARELA:  workVA ? 'N' : 'F',
+        AZUL:     workAZ ? 'D' : 'F',
+        VERDE:    workAZ ? 'N' : 'F'
+      };
+    }
+
+    // =========================================================================
+    // 2. FERIADOS NACIONAIS + FERIADO MUNICIPAL (14 DE DEZEMBRO)
+    // =========================================================================
+    function formatKey(monthZeroBased, day) {
+      return `${String(monthZeroBased + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+    }
+
+    function calculateEaster(year) {
+      const a = year % 19;
+      const b = Math.floor(year / 100);
+      const c = year % 100;
+      const d = Math.floor(b / 4);
+      const e = b % 4;
+      const f = Math.floor((b + 8) / 25);
+      const g = Math.floor((b - f + 1) / 3);
+      const h = (19 * a + b - d - g + 15) % 30;
+      const i = Math.floor(c / 4);
+      const k = c % 4;
+      const l = (32 + 2 * e + 2 * i - h - k) % 7;
+      const m = Math.floor((a + 11 * h + 22 * l) / 451);
+      const month = Math.floor((h + l - 7 * m + 114) / 31) - 1;
+      const day = ((h + l - 7 * m + 114) % 31) + 1;
+      return new Date(Date.UTC(year, month, day));
+    }
+
+    function addDaysUTC(dateObj, days) {
+      return new Date(dateObj.getTime() + days * MS_PER_DAY);
+    }
+
+    function getHolidaysForYear(year) {
+      const holidays = {
+        '01-01': 'Confraternização Universal (Ano Novo)',
+        '04-21': 'Tiradentes',
+        '05-01': 'Dia Mundial do Trabalho',
+        '09-07': 'Independência do Brasil',
+        '10-12': 'Nossa Senhora Aparecida',
+        '11-02': 'Finados',
+        '11-15': 'Proclamação da República',
+        '11-20': 'Dia Nacional de Zumbi e da Consciência Negra',
+        '12-14': 'Feriado Municipal (Aniversário da Cidade)',
+        '12-25': 'Natal'
+      };
+
+      const easter = calculateEaster(year);
+      const carnavalSeg = addDaysUTC(easter, -48);
+      const carnavalTer = addDaysUTC(easter, -47);
+      const sextaSanta  = addDaysUTC(easter, -2);
+      const corpusChristi = addDaysUTC(easter, 60);
+
+      holidays[formatKey(carnavalSeg.getUTCMonth(), carnavalSeg.getUTCDate())] = 'Carnaval (Ponto Facultativo)';
+      holidays[formatKey(carnavalTer.getUTCMonth(), carnavalTer.getUTCDate())] = 'Carnaval';
+      holidays[formatKey(sextaSanta.getUTCMonth(), sextaSanta.getUTCDate())]   = 'Sexta-feira Santa (Paixão de Cristo)';
+      holidays[formatKey(corpusChristi.getUTCMonth(), corpusChristi.getUTCDate())] = 'Corpus Christi';
+
+      return holidays;
+    }
+
     // =========================================================================
     // 3. UPLOAD, DOWNLOAD E PERSISTÊNCIA DO LOGO NO CABEÇALHO
     // =========================================================================
@@ -329,12 +457,21 @@
           logoPreview.classList.remove('hidden');
           logoPlaceholder.classList.add('hidden');
           removeLogoBtn.classList.remove('hidden');
-          logoBox.classList.remove('border-dashed');
+          logoBox.classList.remove('border-dashed', 'bg-white/15');
           logoBox.classList.add('bg-white', 'border-white');
         }
       } catch (e) {
         console.warn('Não foi possível acessar o armazenamento local para o logo.', e);
       }
+    }
+
+    function handleDefaultLogoError() {
+      // Caso o arquivo logo.png ainda não tenha sido enviado ao GitHub, exibe o placeholder
+      logoPreview.classList.add('hidden');
+      logoPlaceholder.classList.remove('hidden');
+      logoPlaceholder.classList.add('flex');
+      logoBox.classList.remove('bg-white', 'border-white');
+      logoBox.classList.add('bg-white/15', 'border-dashed', 'border-white/40');
     }
 
     logoBox.addEventListener('click', () => {
@@ -406,16 +543,17 @@
 
     removeLogoBtn.addEventListener('click', (e) => {
       e.stopPropagation();
-      logoPreview.src = '';
-      logoPreview.classList.add('hidden');
-      logoPlaceholder.classList.remove('hidden');
-      removeLogoBtn.classList.add('hidden');
-      logoBox.classList.add('border-dashed');
-      logoBox.classList.remove('bg-white', 'border-white');
       logoInput.value = '';
+      removeLogoBtn.classList.add('hidden');
       try {
         localStorage.removeItem('escala_empresa_logo');
       } catch (err) {}
+      // Volta para o logo.png hospedado no GitHub (ou placeholder se não existir)
+      logoPreview.src = './logo.png';
+      logoPreview.classList.remove('hidden');
+      logoPlaceholder.classList.add('hidden');
+      logoBox.classList.remove('border-dashed', 'bg-white/15');
+      logoBox.classList.add('bg-white', 'border-white');
     });
 
     // =========================================================================
