@@ -41,19 +41,19 @@
       
       <!-- ÁREA INTERATIVA PARA UPLOAD E DOWNLOAD DO LOGO -->
       <div class="relative shrink-0 flex flex-col items-center gap-1">
-        <input type="file" id="logoInput" accept="image/*" class="hidden" />
-        <button 
+        <input type="file" id="logoInput" accept="image/png, image/jpeg, image/webp, image/*" class="sr-only" />
+        <label 
+          for="logoInput"
           id="logoBox" 
-          type="button"
-          title="Clique para alterar o logo da empresa"
-          class="w-16 h-16 sm:w-20 sm:h-20 rounded-xl bg-white border-2 border-white flex flex-col items-center justify-center text-center p-1 transition overflow-hidden group cursor-pointer shadow-inner"
+          title="Toque para alterar o logo da empresa"
+          class="w-16 h-16 sm:w-20 sm:h-20 rounded-xl bg-white border-2 border-white flex flex-col items-center justify-center text-center p-1 transition overflow-hidden group cursor-pointer shadow-inner select-none"
         >
           <img id="logoPreview" src="./logo.png" alt="Logo" class="w-full h-full object-contain rounded-lg" onerror="handleDefaultLogoError()" />
           <div id="logoPlaceholder" class="hidden flex-col items-center justify-center">
             <span class="text-[11px] sm:text-xs font-extrabold tracking-wider leading-tight text-white/90">LOGO<br/>HERE</span>
             <span class="text-[9px] text-sky-200 mt-0.5 group-hover:underline">Alterar</span>
           </div>
-        </button>
+        </label>
 
         <!-- Botão para baixar/salvar o logo atual -->
         <button
@@ -287,23 +287,39 @@
           </span>
           <h3 id="modalTitle" class="text-base font-extrabold text-slate-900">Detalhes do Dia</h3>
         </div>
-        <button id="closeModalBtn" type="button" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold flex items-center justify-center">
-          ✕
-        </button>
+        <button id="closeModalBtn" type="button" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold flex items-center justify-center">✕</button>
       </div>
 
-      <div id="modalHolidayBox" class="hidden bg-amber-50 border border-amber-300 rounded-xl p-3 text-xs text-amber-950">
-        <p class="font-extrabold text-amber-800 uppercase mb-0.5">★ Feriado:</p>
-        <p id="modalHolidayName" class="font-semibold"></p>
-        <p class="text-[11px] text-amber-700 mt-1">Escala operacional mantida normalmente.</p>
+      <div id="modalHolidayBox" class="hidden bg-amber-50 border border-amber-200 rounded-xl p-2.5 text-xs text-amber-900 font-semibold">
+        ★ <span id="modalHolidayName">Feriado</span>
       </div>
 
       <div id="modalTeamsList" class="space-y-2 text-xs">
-        <!-- Status das 4 turmas no dia clicado -->
+        <!-- Detalhes das 4 turmas -->
       </div>
 
       <button id="modalOkBtn" type="button" class="w-full py-2.5 rounded-xl bg-[#0b2545] hover:bg-[#134074] text-white font-bold text-sm transition">
         Fechar
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL DE AJUDA CASO O NAVEGADOR BLOQUEIE A GALERIA -->
+  <div id="permModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-slate-200 space-y-3">
+      <div class="flex items-start justify-between gap-2">
+        <h3 class="text-base font-extrabold text-slate-900">Permissão de Galeria no Celular</h3>
+        <button id="closePermModalBtn" type="button" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold flex items-center justify-center">✕</button>
+      </div>
+      <p class="text-xs text-slate-700 leading-relaxed">
+        Se aparecer <strong>"Permissão negada"</strong> ao escolher a foto, isso acontece porque o link foi aberto dentro do navegador interno do WhatsApp ou o navegador está sem permissão de fotos:
+      </p>
+      <ul class="text-xs text-slate-700 space-y-1.5 pl-4 list-disc">
+        <li>Toque nos <strong>3 pontinhos (⋮)</strong> no canto superior e escolha <strong>"Abrir no Chrome"</strong> (ou Safari).</li>
+        <li>Ou vá em <strong>Configurações do Celular → Apps → Chrome → Permissões</strong> e libere <strong>Fotos e vídeos</strong>.</li>
+      </ul>
+      <button id="permModalOkBtn" type="button" class="w-full py-2.5 rounded-xl bg-[#0b2545] hover:bg-[#134074] text-white font-bold text-sm transition">
+        Entendi
       </button>
     </div>
   </div>
@@ -415,6 +431,23 @@
     const logoPlaceholder = document.getElementById('logoPlaceholder');
     const removeLogoBtn = document.getElementById('removeLogoBtn');
     const downloadLogoBtn = document.getElementById('downloadLogoBtn');
+    const permModal = document.getElementById('permModal');
+
+    function showPermHelpModal() {
+      permModal.classList.remove('hidden');
+      permModal.classList.add('flex');
+    }
+
+    function hidePermHelpModal() {
+      permModal.classList.add('hidden');
+      permModal.classList.remove('flex');
+    }
+
+    document.getElementById('closePermModalBtn').addEventListener('click', hidePermHelpModal);
+    document.getElementById('permModalOkBtn').addEventListener('click', hidePermHelpModal);
+    permModal.addEventListener('click', (e) => {
+      if (e.target === permModal) hidePermHelpModal();
+    });
 
     function getDefaultLogoDataUrl() {
       const canvas = document.createElement('canvas');
@@ -474,53 +507,65 @@
       logoBox.classList.add('bg-white/15', 'border-dashed', 'border-white/40');
     }
 
-    logoBox.addEventListener('click', () => {
-      logoInput.click();
-    });
+    function applySelectedImageSource(imgSrc) {
+      const img = new Image();
+      img.onload = function () {
+        const canvas = document.createElement('canvas');
+        const maxDim = 512;
+        let w = img.width;
+        let h = img.height;
+        if (w > maxDim || h > maxDim) {
+          if (w > h) {
+            h = Math.round((h * maxDim) / w);
+            w = maxDim;
+          } else {
+            w = Math.round((w * maxDim) / h);
+            h = maxDim;
+          }
+        }
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+        const compressedDataUrl = canvas.toDataURL('image/png');
+
+        logoPreview.src = compressedDataUrl;
+        logoPreview.classList.remove('hidden');
+        logoPlaceholder.classList.add('hidden');
+        removeLogoBtn.classList.remove('hidden');
+        logoBox.classList.remove('border-dashed', 'bg-white/15');
+        logoBox.classList.add('bg-white', 'border-white');
+
+        try {
+          localStorage.setItem('escala_empresa_logo', compressedDataUrl);
+        } catch (err) {
+          console.warn('Erro ao salvar logo no navegador:', err);
+        }
+      };
+      img.onerror = function () {
+        showPermHelpModal();
+      };
+      img.src = imgSrc;
+    }
 
     logoInput.addEventListener('change', (event) => {
-      const file = event.target.files[0];
+      const file = event.target.files && event.target.files[0];
       if (!file) return;
 
-      const reader = new FileReader();
-      reader.onload = function (e) {
-        const img = new Image();
-        img.onload = function () {
-          const canvas = document.createElement('canvas');
-          const maxDim = 512;
-          let w = img.width;
-          let h = img.height;
-          if (w > maxDim || h > maxDim) {
-            if (w > h) {
-              h = Math.round((h * maxDim) / w);
-              w = maxDim;
-            } else {
-              w = Math.round((w * maxDim) / h);
-              h = maxDim;
-            }
-          }
-          canvas.width = w;
-          canvas.height = h;
-          const ctx = canvas.getContext('2d');
-          ctx.drawImage(img, 0, 0, w, h);
-          const compressedDataUrl = canvas.toDataURL('image/png');
-
-          logoPreview.src = compressedDataUrl;
-          logoPreview.classList.remove('hidden');
-          logoPlaceholder.classList.add('hidden');
-          removeLogoBtn.classList.remove('hidden');
-          logoBox.classList.remove('border-dashed');
-          logoBox.classList.add('bg-white', 'border-white');
-
-          try {
-            localStorage.setItem('escala_empresa_logo', compressedDataUrl);
-          } catch (err) {
-            console.warn('Erro ao salvar logo no navegador:', err);
-          }
+      // Tenta primeiro via ObjectURL (mais rápido e evita bloqueios de FileReader no Android)
+      try {
+        const objectUrl = URL.createObjectURL(file);
+        applySelectedImageSource(objectUrl);
+      } catch (e) {
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          applySelectedImageSource(ev.target.result);
         };
-        img.src = e.target.result;
-      };
-      reader.readAsDataURL(file);
+        reader.onerror = function () {
+          showPermHelpModal();
+        };
+        reader.readAsDataURL(file);
+      }
     });
 
     downloadLogoBtn.addEventListener('click', (e) => {
