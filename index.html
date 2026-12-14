@@ -17,12 +17,13 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
-    body {
+    html, body {
       font-family: 'Inter', sans-serif;
       background-color: #f1f5f9;
       -webkit-tap-highlight-color: transparent;
+      max-width: 100%;
+      overflow-x: hidden;
     }
-    /* Custom scrollbar para tabelas em telas muito estreitas */
     .no-scrollbar::-webkit-scrollbar {
       display: none;
     }
@@ -32,14 +33,14 @@
     }
   </style>
 </head>
-<body class="text-slate-800 antialiased pb-12">
+<body class="text-slate-800 antialiased pb-12 w-full">
 
   <!-- CABEÇALHO ESTILO OPERAÇÕES E SUPPLY -->
-  <header class="bg-gradient-to-r from-[#0b2545] via-[#134074] to-[#1d6396] text-white shadow-lg border-b-4 border-[#0ea5e9]">
-    <div class="max-w-4xl mx-auto px-4 py-5 flex items-center gap-4">
+  <header class="bg-gradient-to-r from-[#0b2545] via-[#134074] to-[#1d6396] text-white shadow-lg border-b-4 border-[#0ea5e9] w-full">
+    <div class="max-w-4xl mx-auto px-3 sm:px-4 py-4 sm:py-5 flex items-center gap-3 sm:gap-4">
       
-      <!-- ÁREA INTERATIVA PARA UPLOAD DO LOGO -->
-      <div class="relative shrink-0">
+      <!-- ÁREA INTERATIVA PARA UPLOAD E DOWNLOAD DO LOGO -->
+      <div class="relative shrink-0 flex flex-col items-center gap-1">
         <input type="file" id="logoInput" accept="image/*" class="hidden" />
         <button 
           id="logoBox" 
@@ -53,7 +54,17 @@
             <span class="text-[9px] text-sky-200 mt-0.5 group-hover:underline">Alterar</span>
           </div>
         </button>
-        <!-- Botão discreto para remover logo se já houver um carregado -->
+
+        <!-- Botão para baixar/salvar o logo atual -->
+        <button
+          id="downloadLogoBtn"
+          type="button"
+          title="Baixar logo"
+          class="px-2 py-0.5 rounded-md bg-sky-500/90 hover:bg-sky-400 text-slate-950 text-[10px] font-extrabold tracking-tight shadow transition cursor-pointer"
+        >
+          Baixar Logo
+        </button>
+
         <button 
           id="removeLogoBtn" 
           type="button"
@@ -64,7 +75,7 @@
 
       <!-- TÍTULO E SUBTÍTULO -->
       <div class="flex-1 min-w-0">
-        <h1 class="text-lg sm:text-2xl font-extrabold tracking-tight uppercase leading-tight truncate">
+        <h1 class="text-base sm:text-2xl font-extrabold tracking-tight uppercase leading-tight break-words">
           Operações e Supply
         </h1>
         <p class="text-xs sm:text-base font-bold text-sky-200 uppercase tracking-wide mt-0.5">
@@ -77,15 +88,15 @@
     </div>
   </header>
 
-  <main class="max-w-4xl mx-auto px-3 sm:px-4 mt-4 space-y-4">
+  <main class="max-w-4xl mx-auto px-2.5 sm:px-4 mt-3 sm:mt-4 space-y-3 sm:space-y-4 w-full min-w-0">
 
     <!-- AVISO DE INÍCIO DA ESCALA E RESUMO DO CICLO -->
-    <div class="bg-white rounded-xl p-3.5 shadow-sm border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
-      <div>
+    <div class="bg-white rounded-xl p-3 sm:p-3.5 shadow-sm border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs min-w-0">
+      <div class="min-w-0">
         <span class="font-bold text-[#0b2545] uppercase">Marco Zero da Escala:</span>
         <span class="text-slate-700 font-medium">16 de Dezembro de 2026 (Turmas Vermelha e Amarela iniciando)</span>
       </div>
-      <div class="flex items-center gap-3 text-[11px] font-semibold text-slate-600 bg-slate-100 px-2.5 py-1 rounded-lg self-start sm:self-auto">
+      <div class="flex flex-wrap items-center gap-2 sm:gap-3 text-[11px] font-semibold text-slate-600 bg-slate-100 px-2.5 py-1 rounded-lg self-start sm:self-auto shrink-0">
         <span><strong class="text-slate-900">D:</strong> 06h às 18h</span>
         <span>•</span>
         <span><strong class="text-slate-900">N:</strong> 18h às 06h</span>
@@ -95,22 +106,22 @@
     </div>
 
     <!-- CONTROLES DE NAVEGAÇÃO (MÊS / ANO) E FILTRO DE TURMA -->
-    <section class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-4">
+    <section class="bg-white rounded-2xl p-3 sm:p-4 shadow-sm border border-slate-200 space-y-3 sm:space-y-4 w-full min-w-0 overflow-hidden">
       
       <!-- Seletor de Mês e Ano -->
-      <div class="flex items-center justify-between gap-2">
+      <div class="flex items-center justify-between gap-1.5 sm:gap-2 w-full">
         <button 
           id="prevMonthBtn" 
           type="button"
-          class="p-2.5 sm:px-4 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 font-bold text-sm transition flex items-center gap-1"
+          class="p-2 sm:px-4 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 font-bold text-xs sm:text-sm transition flex items-center gap-1 shrink-0"
           aria-label="Mês Anterior"
         >
           <span>◀</span>
           <span class="hidden sm:inline">Anterior</span>
         </button>
 
-        <div class="flex items-center gap-2">
-          <select id="monthSelect" aria-label="Selecionar Mês" class="bg-slate-50 border border-slate-300 text-slate-900 font-extrabold text-sm sm:text-base rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-sky-500 cursor-pointer">
+        <div class="flex items-center gap-1.5 sm:gap-2 min-w-0 flex-1 justify-center">
+          <select id="monthSelect" aria-label="Selecionar Mês" class="bg-slate-50 border border-slate-300 text-slate-900 font-extrabold text-xs sm:text-base rounded-xl px-2 sm:px-3 py-2 focus:outline-none focus:ring-2 focus:ring-sky-500 cursor-pointer min-w-0">
             <option value="0">JANEIRO</option>
             <option value="1">FEVEREIRO</option>
             <option value="2">MARÇO</option>
@@ -125,7 +136,7 @@
             <option value="11">DEZEMBRO</option>
           </select>
 
-          <select id="yearSelect" aria-label="Selecionar Ano" class="bg-slate-50 border border-slate-300 text-slate-900 font-extrabold text-sm sm:text-base rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-sky-500 cursor-pointer">
+          <select id="yearSelect" aria-label="Selecionar Ano" class="bg-slate-50 border border-slate-300 text-slate-900 font-extrabold text-xs sm:text-base rounded-xl px-2 sm:px-3 py-2 focus:outline-none focus:ring-2 focus:ring-sky-500 cursor-pointer shrink-0">
             <!-- Preenchido dinamicamente via JS sem limite de anos -->
           </select>
         </div>
@@ -133,7 +144,7 @@
         <button 
           id="nextMonthBtn" 
           type="button"
-          class="p-2.5 sm:px-4 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 font-bold text-sm transition flex items-center gap-1"
+          class="p-2 sm:px-4 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 font-bold text-xs sm:text-sm transition flex items-center gap-1 shrink-0"
           aria-label="Próximo Mês"
         >
           <span class="hidden sm:inline">Próximo</span>
@@ -142,28 +153,28 @@
       </div>
 
       <!-- Filtro de Visualização: Todas as Turmas ou Turma Específica -->
-      <div class="pt-2 border-t border-slate-100">
-        <div class="flex items-center justify-between mb-2">
-          <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Filtrar Minha Turma:</span>
-          <button id="todayBtn" type="button" class="text-xs font-bold text-sky-700 hover:text-sky-900 bg-sky-50 hover:bg-sky-100 px-2.5 py-1 rounded-lg transition">
+      <div class="pt-2.5 border-t border-slate-100 w-full min-w-0">
+        <div class="flex items-center justify-between gap-2 mb-2.5">
+          <span class="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-500">Filtrar Minha Turma:</span>
+          <button id="todayBtn" type="button" class="text-[11px] sm:text-xs font-bold text-sky-700 hover:text-sky-900 bg-sky-50 hover:bg-sky-100 px-2.5 py-1 rounded-lg transition shrink-0">
             Ir para Início (Dez/2026)
           </button>
         </div>
         
-        <div class="grid grid-cols-5 gap-1.5 sm:gap-2" id="teamFilterGroup">
-          <button type="button" data-team="ALL" class="team-btn active-team py-2 px-1 rounded-xl text-xs font-extrabold border-2 border-[#0b2545] bg-[#0b2545] text-white transition text-center">
+        <div class="grid grid-cols-5 gap-1 sm:gap-2 w-full" id="teamFilterGroup">
+          <button type="button" data-team="ALL" class="team-btn active-team py-2 px-0.5 sm:px-1 rounded-xl text-[9px] sm:text-xs font-extrabold border-2 border-[#0b2545] bg-[#0b2545] text-white transition text-center truncate">
             TODAS
           </button>
-          <button type="button" data-team="VERMELHA" class="team-btn py-2 px-1 rounded-xl text-xs font-extrabold border-2 border-red-200 bg-red-50 text-red-700 hover:bg-red-100 transition text-center">
+          <button type="button" data-team="VERMELHA" class="team-btn py-2 px-0.5 sm:px-1 rounded-xl text-[9px] sm:text-xs font-extrabold border-2 border-red-200 bg-red-50 text-red-700 hover:bg-red-100 transition text-center truncate">
             VERMELHA
           </button>
-          <button type="button" data-team="AMARELA" class="team-btn py-2 px-1 rounded-xl text-xs font-extrabold border-2 border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100 transition text-center">
+          <button type="button" data-team="AMARELA" class="team-btn py-2 px-0.5 sm:px-1 rounded-xl text-[9px] sm:text-xs font-extrabold border-2 border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100 transition text-center truncate">
             AMARELA
           </button>
-          <button type="button" data-team="AZUL" class="team-btn py-2 px-1 rounded-xl text-xs font-extrabold border-2 border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-100 transition text-center">
+          <button type="button" data-team="AZUL" class="team-btn py-2 px-0.5 sm:px-1 rounded-xl text-[9px] sm:text-xs font-extrabold border-2 border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-100 transition text-center truncate">
             AZUL
           </button>
-          <button type="button" data-team="VERDE" class="team-btn py-2 px-1 rounded-xl text-xs font-extrabold border-2 border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 transition text-center">
+          <button type="button" data-team="VERDE" class="team-btn py-2 px-0.5 sm:px-1 rounded-xl text-[9px] sm:text-xs font-extrabold border-2 border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 transition text-center truncate">
             VERDE
           </button>
         </div>
@@ -171,40 +182,52 @@
     </section>
 
     <!-- RESUMO DE FERIADOS DO MÊS SELECIONADO -->
-    <section id="monthHolidaysCard" class="bg-amber-50/90 border border-amber-200 rounded-2xl p-3.5 shadow-sm hidden">
+    <section id="monthHolidaysCard" class="bg-amber-50/90 border border-amber-200 rounded-2xl p-3 sm:p-3.5 shadow-sm hidden min-w-0">
       <div class="flex items-center gap-2 mb-1.5">
-        <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-amber-500 text-white text-xs font-bold">★</span>
+        <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-amber-500 text-white text-xs font-bold shrink-0">★</span>
         <h2 class="text-xs font-extrabold uppercase tracking-wider text-amber-900">
           Feriados neste mês (Escala segue normal)
         </h2>
       </div>
-      <ul id="monthHolidaysList" class="text-xs text-amber-950 space-y-1 pl-7 list-disc font-medium">
+      <ul id="monthHolidaysList" class="text-xs text-amber-950 space-y-1 pl-6 sm:pl-7 list-disc font-medium">
         <!-- Preenchido dinamicamente -->
       </ul>
     </section>
 
     <!-- VISUALIZAÇÃO 1: TABELA COMPLETA (4 TURMAS) -->
-    <section id="allTeamsView" class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-      <div class="bg-[#0b2545] text-white px-4 py-2.5 flex items-center justify-between">
-        <h2 id="tableHeaderTitle" class="text-xs sm:text-sm font-extrabold uppercase tracking-wide">
+    <section id="allTeamsView" class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden w-full min-w-0">
+      <div class="bg-[#0b2545] text-white px-3 sm:px-4 py-2.5 flex items-center justify-between gap-2">
+        <h2 id="tableHeaderTitle" class="text-xs sm:text-sm font-extrabold uppercase tracking-wide truncate">
           DEZEMBRO 2026
         </h2>
-        <span class="text-[11px] text-sky-200 font-medium">Trabalho normal nos feriados</span>
+        <span class="text-[10px] sm:text-[11px] text-sky-200 font-medium shrink-0">Trabalho normal nos feriados</span>
       </div>
 
-      <div class="overflow-x-auto">
-        <table class="w-full text-center border-collapse">
+      <div class="w-full overflow-x-auto no-scrollbar">
+        <table class="w-full table-fixed text-center border-collapse">
           <thead>
-            <tr class="text-[11px] sm:text-xs font-extrabold text-white uppercase">
-              <th class="py-2.5 px-1.5 bg-[#134074] border-r border-white/15 w-14">DIA</th>
-              <th class="py-2.5 px-1 bg-[#134074] border-r border-white/15 w-12">SEM.</th>
-              <th class="py-2.5 px-1.5 bg-[#dc2626] border-r border-white/15">TURMA VERMELHA</th>
-              <th class="py-2.5 px-1.5 bg-[#eab308] text-slate-950 border-r border-white/15">TURMA AMARELA</th>
-              <th class="py-2.5 px-1.5 bg-[#2563eb] border-r border-white/15">TURMA AZUL</th>
-              <th class="py-2.5 px-1.5 bg-[#16a34a]">TURMA VERDE</th>
+            <tr class="text-[9px] sm:text-xs font-extrabold text-white uppercase leading-tight">
+              <th class="py-2 px-0.5 sm:px-1.5 bg-[#134074] border-r border-white/15 w-[10%] sm:w-14">DIA</th>
+              <th class="py-2 px-0.5 sm:px-1 bg-[#134074] border-r border-white/15 w-[10%] sm:w-12">SEM.</th>
+              <th class="py-2 px-0.5 sm:px-1.5 bg-[#dc2626] border-r border-white/15 w-[20%] break-words">
+                <span class="sm:hidden">TURMA<br/>VERM.</span>
+                <span class="hidden sm:inline">TURMA VERMELHA</span>
+              </th>
+              <th class="py-2 px-0.5 sm:px-1.5 bg-[#eab308] text-slate-950 border-r border-white/15 w-[20%] break-words">
+                <span class="sm:hidden">TURMA<br/>AMAR.</span>
+                <span class="hidden sm:inline">TURMA AMARELA</span>
+              </th>
+              <th class="py-2 px-0.5 sm:px-1.5 bg-[#2563eb] border-r border-white/15 w-[20%] break-words">
+                <span class="sm:hidden">TURMA<br/>AZUL</span>
+                <span class="hidden sm:inline">TURMA AZUL</span>
+              </th>
+              <th class="py-2 px-0.5 sm:px-1.5 bg-[#16a34a] w-[20%] break-words">
+                <span class="sm:hidden">TURMA<br/>VERDE</span>
+                <span class="hidden sm:inline">TURMA VERDE</span>
+              </th>
             </tr>
           </thead>
-          <tbody id="scheduleTableBody" class="divide-y divide-slate-200 text-xs sm:text-sm">
+          <tbody id="scheduleTableBody" class="divide-y divide-slate-200 text-[11px] sm:text-sm">
             <!-- Linhas geradas via JavaScript -->
           </tbody>
         </table>
@@ -212,34 +235,7 @@
     </section>
 
     <!-- VISUALIZAÇÃO 2: CALENDÁRIO INDIVIDUAL DA TURMA SELECIONADA -->
-    <section id="singleTeamView" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-      <div id="singleTeamBanner" class="px-4 py-3 text-white flex items-center justify-between">
-        <div>
-          <h2 id="singleTeamTitle" class="text-sm sm:text-base font-extrabold uppercase">TURMA VERMELHA</h2>
-          <p id="singleTeamShiftDesc" class="text-xs opacity-90">Turno Diurno: 06:00 às 18:00</p>
-        </div>
-        <div class="text-right text-xs font-bold bg-black/20 px-3 py-1.5 rounded-xl">
-          <span id="singleTeamStats">15 dias trab.</span>
-        </div>
-      </div>
-
-      <!-- Cabeçalho dos dias da semana -->
-      <div class="grid grid-cols-7 bg-slate-100 border-b border-slate-200 text-center py-2 text-[11px] font-extrabold text-slate-600 uppercase">
-        <div class="text-red-600">Dom</div>
-        <div>Seg</div>
-        <div>Ter</div>
-        <div>Qua</div>
-        <div>Qui</div>
-        <div>Sex</div>
-        <div class="text-sky-700">Sáb</div>
-      </div>
-
-      <!-- Grade do Calendário -->
-      <div id="calendarGrid" class="grid grid-cols-7 gap-px bg-slate-200">
-        <!-- Células do calendário geradas via JavaScript -->
-      </div>
-    </section>
-
+    <section id="singleTeamView" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden w-full min-w-0">
     <!-- RODAPÉ INFORMATIVO -->
     <footer class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 text-xs text-slate-600 space-y-1.5">
       <p class="font-bold text-slate-800">Resumo dos Turnos e Regras:</p>
@@ -250,7 +246,7 @@
 
   </main>
 
-  <!-- MODAL PARA DETALHES DO DIA / FERIADO (Substitui alert) -->
+  <!-- MODAL PARA DETALHES DO DIA / FERIADO -->
   <div id="dayModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-slate-200 space-y-4">
       <div class="flex items-start justify-between gap-2">
@@ -283,126 +279,47 @@
 
   <script>
     // =========================================================================
-    // 1. CONFIGURAÇÃO MATEMÁTICA DO CICLO DE 14 DIAS
-    // =========================================================================
-    // Marco Zero: 16 de Dezembro de 2026 (Mês 11 no JS, pois Janeiro = 0)
-    const ANCHOR_UTC = Date.UTC(2026, 11, 16);
-    const MS_PER_DAY = 24 * 60 * 60 * 1000;
-
-    // Padrão de 14 dias: 1 = Trabalho, 0 = Folga
-    // 2D Trab + 3D Folga + 2D Trab + 2D Folga + 3D Trab + 2D Folga
-    const CYCLE_14_DAYS = [
-      1, 1,       // Dias 16, 17 (2D Trabalho)
-      0, 0, 0,    // Dias 18, 19, 20 (3D Folga)
-      1, 1,       // Dias 21, 22 (2D Trabalho)
-      0, 0,       // Dias 23, 24 (2D Folga)
-      1, 1, 1,    // Dias 25, 26, 27 (3D Trabalho)
-      0, 0        // Dias 28, 29 (2D Folga)
-    ];
-
-    const WEEKDAYS_PT = ['DOM', 'SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SÁB'];
-    const MONTHS_PT = [
-      'JANEIRO', 'FEVEREIRO', 'MARÇO', 'ABRIL', 'MAIO', 'JUNHO',
-      'JULHO', 'AGOSTO', 'SETEMBRO', 'OUTUBRO', 'NOVEMBRO', 'DEZEMBRO'
-    ];
-
-    // Estado atual do aplicativo
-    let currentYear = 2026;
-    let currentMonth = 11; // Dezembro 2026
-    let selectedTeam = 'ALL'; // 'ALL', 'VERMELHA', 'AMARELA', 'AZUL', 'VERDE'
-
-    /**
-     * Calcula o status das 4 turmas para qualquer data (ano, mês 0-11, dia 1-31)
-     */
-    function getShiftForDate(year, month, day) {
-      const targetUTC = Date.UTC(year, month, day);
-      const diffDays = Math.floor((targetUTC - ANCHOR_UTC) / MS_PER_DAY);
-      
-      // Módulo matemático positivo (funciona tanto para datas futuras quanto anteriores a 16/12/2026)
-      const cycleIndex = ((diffDays % 14) + 14) % 14;
-      const isGroupAWorking = CYCLE_14_DAYS[cycleIndex] === 1;
-
-      return {
-        VERMELHA: isGroupAWorking ? 'D' : 'F', // Diurno 06h-18h
-        AMARELA:  isGroupAWorking ? 'N' : 'F', // Noturno 18h-06h
-        AZUL:     !isGroupAWorking ? 'D' : 'F', // Diurno 06h-18h (espelho)
-        VERDE:    !isGroupAWorking ? 'N' : 'F'  // Noturno 18h-06h (espelho)
-      };
-    }
-
-    // =========================================================================
-    // 2. CÁLCULO DE FERIADOS NACIONAIS (FIXOS + MÓVEIS) E MUNICIPAL (14/DEZ)
-    // =========================================================================
-    /**
-     * Algoritmo de Meeus/Jones/Butcher para calcular o Domingo de Páscoa de qualquer ano
-     */
-    function getEasterDate(year) {
-      const a = year % 19;
-      const b = Math.floor(year / 100);
-      const c = year % 100;
-      const d = Math.floor(b / 4);
-      const e = b % 4;
-      const f = Math.floor((b + 8) / 25);
-      const g = Math.floor((b - f + 1) / 3);
-      const h = (19 * a + b - d - g + 15) % 30;
-      const i = Math.floor(c / 4);
-      const k = c % 4;
-      const l = (32 + 2 * e + 2 * i - h - k) % 7;
-      const m = Math.floor((a + 11 * h + 22 * l) / 451);
-      const month = Math.floor((h + l - 7 * m + 114) / 31) - 1; // 0-indexed
-      const day = ((h + l - 7 * m + 114) % 31) + 1;
-      return new Date(Date.UTC(year, month, day));
-    }
-
-    function addDaysUTC(dateUTC, days) {
-      return new Date(dateUTC.getTime() + days * MS_PER_DAY);
-    }
-
-    function formatKey(monthZeroBased, day) {
-      const m = String(monthZeroBased + 1).padStart(2, '0');
-      const d = String(day).padStart(2, '0');
-      return `${m}-${d}`;
-    }
-
-    /**
-     * Retorna um mapa de feriados para o ano solicitado: { "MM-DD": "Nome do Feriado" }
-     */
-    function getHolidaysForYear(year) {
-      const holidays = {
-        '01-01': 'Confraternização Universal (Ano Novo)',
-        '04-21': 'Tiradentes',
-        '05-01': 'Dia Mundial do Trabalho',
-        '09-07': 'Independência do Brasil',
-        '10-12': 'Nossa Senhora Aparecida',
-        '11-02': 'Finados',
-        '11-15': 'Proclamação da República',
-        '11-20': 'Dia Nacional de Zumbi e da Consciência Negra',
-        '12-14': 'Feriado Municipal (Aniversário da Cidade)',
-        '12-25': 'Natal'
-      };
-
-      // Feriados móveis baseados na Páscoa
-      const easter = getEasterDate(year);
-      const carnivalTue = addDaysUTC(easter, -47);
-      const goodFriday = addDaysUTC(easter, -2);
-      const corpusChristi = addDaysUTC(easter, 60);
-
-      holidays[formatKey(carnivalTue.getUTCMonth(), carnivalTue.getUTCDate())] = 'Carnaval';
-      holidays[formatKey(goodFriday.getUTCMonth(), goodFriday.getUTCDate())] = 'Sexta-feira Santa (Paixão de Cristo)';
-      holidays[formatKey(easter.getUTCMonth(), easter.getUTCDate())] = 'Páscoa';
-      holidays[formatKey(corpusChristi.getUTCMonth(), corpusChristi.getUTCDate())] = 'Corpus Christi';
-
-      return holidays;
-    }
-
-    // =========================================================================
-    // 3. UPLOAD E PERSISTÊNCIA DO LOGO NO CABEÇALHO
+    // 3. UPLOAD, DOWNLOAD E PERSISTÊNCIA DO LOGO NO CABEÇALHO
     // =========================================================================
     const logoInput = document.getElementById('logoInput');
     const logoBox = document.getElementById('logoBox');
     const logoPreview = document.getElementById('logoPreview');
     const logoPlaceholder = document.getElementById('logoPlaceholder');
     const removeLogoBtn = document.getElementById('removeLogoBtn');
+    const downloadLogoBtn = document.getElementById('downloadLogoBtn');
+
+    function getDefaultLogoDataUrl() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 512;
+      canvas.height = 512;
+      const ctx = canvas.getContext('2d');
+
+      // Fundo azul operacional com bordas arredondadas
+      ctx.fillStyle = '#0b2545';
+      ctx.beginPath();
+      ctx.roundRect(0, 0, 512, 512, 96);
+      ctx.fill();
+
+      // Moldura interna sutil
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 10;
+      ctx.beginPath();
+      ctx.roundRect(24, 24, 464, 464, 76);
+      ctx.stroke();
+
+      // Texto padrão do logo
+      ctx.fillStyle = '#38bdf8';
+      ctx.font = '800 66px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('OPERAÇÕES', 256, 210);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '800 54px Inter, sans-serif';
+      ctx.fillText('ESCALA 4 TURMAS', 256, 295);
+
+      return canvas.toDataURL('image/png');
+    }
 
     function loadSavedLogo() {
       try {
@@ -430,11 +347,10 @@
 
       const reader = new FileReader();
       reader.onload = function (e) {
-        // Redimensiona via canvas para não estourar o limite do localStorage
         const img = new Image();
         img.onload = function () {
           const canvas = document.createElement('canvas');
-          const maxDim = 240;
+          const maxDim = 512;
           let w = img.width;
           let h = img.height;
           if (w > maxDim || h > maxDim) {
@@ -470,6 +386,24 @@
       reader.readAsDataURL(file);
     });
 
+    downloadLogoBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      try {
+        const currentLogoUrl = (logoPreview.src && !logoPreview.classList.contains('hidden'))
+          ? logoPreview.src
+          : getDefaultLogoDataUrl();
+
+        const link = document.createElement('a');
+        link.href = currentLogoUrl;
+        link.download = 'logo-escala-4-turmas.png';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      } catch (err) {
+        console.warn('Erro ao baixar o logo:', err);
+      }
+    });
+
     removeLogoBtn.addEventListener('click', (e) => {
       e.stopPropagation();
       logoPreview.src = '';
@@ -485,7 +419,7 @@
     });
 
     // =========================================================================
-    // 4. RENDERIZAÇÃO DA ESCALA (TABELA GERAL E CALENDÁRIO INDIVIDUAL)
+    // 4. RENDERIZAÇÃO DA ESCALA
     // =========================================================================
     const monthSelect = document.getElementById('monthSelect');
     const yearSelect = document.getElementById('yearSelect');
@@ -496,7 +430,6 @@
     const allTeamsView = document.getElementById('allTeamsView');
     const singleTeamView = document.getElementById('singleTeamView');
 
-    // Atualiza seletor de anos dinamicamente (permite navegar para qualquer ano futuro sem limite)
     function updateYearSelectOptions() {
       const startYear = 2026;
       const endYear = Math.max(2050, currentYear + 10);
@@ -509,7 +442,6 @@
       }
     }
 
-    // Configuração de cores por turma (Trabalho vs. Folga com a cor da própria turma)
     const TEAM_STYLES = {
       VERMELHA: {
         workBadge: 'bg-[#dc2626] text-white',
@@ -532,12 +464,12 @@
     function renderBadge(status, teamKey) {
       const styles = TEAM_STYLES[teamKey];
       if (status === 'F') {
-        return `<span class="inline-block px-2.5 py-0.5 rounded-md ${styles.offBadge} font-black text-xs shadow-2xs">F</span>`;
+        return `<span class="inline-block px-1.5 sm:px-2.5 py-0.5 rounded-md ${styles.offBadge} font-black text-[10px] sm:text-xs shadow-2xs leading-tight">F</span>`;
       }
       const label = status === 'D' ? 'D (06h-18h)' : 'N (18h-06h)';
       const shortLabel = status === 'D' ? 'D 06-18' : 'N 18-06';
       return `
-        <span class="inline-block px-1.5 sm:px-2.5 py-0.5 rounded-md ${styles.workBadge} font-bold text-[10px] sm:text-xs shadow-2xs whitespace-nowrap">
+        <span class="inline-block px-1 sm:px-2.5 py-0.5 rounded-md ${styles.workBadge} font-bold text-[9px] sm:text-xs shadow-2xs whitespace-nowrap leading-tight">
           <span class="hidden sm:inline">${label}</span>
           <span class="sm:hidden">${shortLabel}</span>
         </span>
@@ -553,7 +485,6 @@
       const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
       const yearHolidays = getHolidaysForYear(currentYear);
 
-      // Atualiza lista de feriados do mês
       const holidaysInCurrentMonth = [];
       for (let d = 1; d <= daysInMonth; d++) {
         const key = formatKey(currentMonth, d);
@@ -571,7 +502,6 @@
         monthHolidaysCard.classList.add('hidden');
       }
 
-      // Alterna entre Visão Geral (Tabela) e Visão Individual (Calendário)
       if (selectedTeam === 'ALL') {
         allTeamsView.classList.remove('hidden');
         singleTeamView.classList.add('hidden');
@@ -584,7 +514,6 @@
     }
 
     function renderAllTeamsTable(daysInMonth, monthName, yearHolidays) {
-      // Se for Dezembro de 2026, destaca que a nova escala inicia dia 16 (mas mostra o mês completo ou a partir do dia 1)
       tableHeaderTitle.textContent = `${monthName} ${currentYear}`;
       
       let rowsHtml = '';
@@ -598,7 +527,6 @@
         const holidayName = yearHolidays[key] || null;
         const shifts = getShiftForDate(currentYear, currentMonth, d);
 
-        // Estilo da linha: destaque especial para feriado e leve sombreado para fim de semana
         let rowBg = 'bg-white hover:bg-slate-50';
         if (holidayName) {
           rowBg = 'bg-amber-50/90 hover:bg-amber-100/80';
@@ -606,30 +534,29 @@
           rowBg = 'bg-slate-50/90 hover:bg-slate-100/80';
         }
 
-        // Indicador de feriado abaixo do número do dia
         const holidayTag = holidayName
           ? `<span class="block text-[9px] font-extrabold text-amber-700 leading-none mt-0.5" title="${holidayName}">★ FERIADO</span>`
           : '';
 
         rowsHtml += `
           <tr onclick="openDayModal(${currentYear}, ${currentMonth}, ${d})" class="${rowBg} cursor-pointer transition">
-            <td class="py-2 px-1 font-extrabold text-slate-900 border-r border-slate-200">
+            <td class="py-2 px-0.5 sm:px-1 font-extrabold text-slate-900 border-r border-slate-200">
               ${String(d).padStart(2, '0')}
               ${holidayTag}
             </td>
-            <td class="py-2 px-1 font-bold text-[11px] ${isWeekend ? 'text-sky-700' : 'text-slate-500'} border-r border-slate-200">
+            <td class="py-2 px-0.5 sm:px-1 font-bold text-[10px] sm:text-[11px] ${isWeekend ? 'text-sky-700' : 'text-slate-500'} border-r border-slate-200">
               ${weekdayStr}
             </td>
-            <td class="py-2 px-1 border-r border-slate-200">
+            <td class="py-2 px-0.5 sm:px-1 border-r border-slate-200">
               ${renderBadge(shifts.VERMELHA, 'VERMELHA')}
             </td>
-            <td class="py-2 px-1 border-r border-slate-200">
+            <td class="py-2 px-0.5 sm:px-1 border-r border-slate-200">
               ${renderBadge(shifts.AMARELA, 'AMARELA')}
             </td>
-            <td class="py-2 px-1 border-r border-slate-200">
+            <td class="py-2 px-0.5 sm:px-1 border-r border-slate-200">
               ${renderBadge(shifts.AZUL, 'AZUL')}
             </td>
-            <td class="py-2 px-1">
+            <td class="py-2 px-0.5 sm:px-1">
               ${renderBadge(shifts.VERDE, 'VERDE')}
             </td>
           </tr>
@@ -688,7 +615,6 @@
       let cellsHtml = '';
       let workDaysCount = 0;
 
-      // Células vazias antes do dia 1
       for (let i = 0; i < firstWeekday; i++) {
         cellsHtml += `<div class="bg-slate-50 min-h-[74px] sm:min-h-[86px]"></div>`;
       }
@@ -828,16 +754,14 @@
 
     document.getElementById('todayBtn').addEventListener('click', () => {
       currentYear = 2026;
-      currentMonth = 11; // Dezembro 2026
+      currentMonth = 11;
       renderApp();
     });
 
-    // Botões de filtro de turma
     document.querySelectorAll('.team-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         selectedTeam = btn.getAttribute('data-team');
         
-        // Atualiza visual dos botões
         document.querySelectorAll('.team-btn').forEach(b => {
           b.classList.remove('ring-2', 'ring-offset-1', 'ring-slate-900', 'scale-[1.02]');
         });
@@ -847,7 +771,6 @@
       });
     });
 
-    // Inicialização ao carregar a página
     window.onload = function () {
       loadSavedLogo();
       renderApp();
@@ -858,7 +781,6 @@
     // 7. CONFIGURAÇÃO PWA (INSTALAÇÃO COMO APP NO CELULAR)
     // =========================================================================
     function setupPWA() {
-      // Gera um ícone SVG embutido para a tela inicial do celular
       const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="100" fill="#0b2545"/><text x="50%" y="44%" dominant-baseline="middle" text-anchor="middle" fill="#38bdf8" font-family="sans-serif" font-weight="bold" font-size="95">ESCALA</text><text x="50%" y="66%" dominant-baseline="middle" text-anchor="middle" fill="#ffffff" font-family="sans-serif" font-weight="bold" font-size="75">4 TURMAS</text></svg>`;
       const iconUrl = 'data:image/svg+xml;base64,' + btoa(svgIcon);
 
