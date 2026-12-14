@@ -94,7 +94,7 @@
     <div class="bg-white rounded-xl p-3 sm:p-3.5 shadow-sm border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs min-w-0">
       <div class="min-w-0">
         <span class="font-bold text-[#0b2545] uppercase">Marco Zero da Escala:</span>
-        <span class="text-slate-700 font-medium">16 de Dezembro de 2026 (Turmas Vermelha e Amarela iniciando)</span>
+        <span class="text-slate-700 font-medium">16 de Dezembro de 2026 (Turmas Azul e Vermelha iniciando)</span>
       </div>
       <div class="flex flex-wrap items-center gap-2 sm:gap-3 text-[11px] font-semibold text-slate-600 bg-slate-100 px-2.5 py-1 rounded-lg self-start sm:self-auto shrink-0">
         <span><strong class="text-slate-900">D:</strong> 06h às 18h</span>
@@ -270,8 +270,8 @@
     <!-- RODAPÉ INFORMATIVO -->
     <footer class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 text-xs text-slate-600 space-y-1.5">
       <p class="font-bold text-slate-800">Resumo dos Turnos e Regras:</p>
-      <p>• <strong>Diurno (D):</strong> 06:00 às 18:00 (Turmas Vermelha e Azul)</p>
-      <p>• <strong>Noturno (N):</strong> 18:00 às 06:00 (Turmas Amarela e Verde)</p>
+      <p>• <strong>Diurno (D):</strong> 06:00 às 18:00 (Turmas Azul e Amarela)</p>
+      <p>• <strong>Noturno (N):</strong> 18:00 às 06:00 (Turmas Vermelha e Verde)</p>
       <p>• <strong>Escala Contínua:</strong> O ciclo segue ininterruptamente inclusive em finais de semana e feriados.</p>
     </footer>
 
@@ -351,8 +351,8 @@
     const MS_PER_DAY = 24 * 60 * 60 * 1000;
 
     // Padrão de 14 dias: 2 Trab + 3 Folga / 2 Trab + 2 Folga / 3 Trab + 2 Folga
-    // Turmas Vermelha & Amarela iniciam o bloco de 2 dias em 16/12/2026 (índice 0)
-    // Turmas Azul & Verde estão deslocadas em 7 dias (índice 7, iniciam o bloco de 3 dias em 16/12/2026)
+    // Turmas Azul (Diurno) & Vermelha (Noturno) iniciam o bloco de 2 dias em 16/12/2026 (índice 0)
+    // Turmas Amarela (Diurno) & Verde (Noturno) estão deslocadas em 7 dias (índice 7)
     const CYCLE_14_PATTERN = [1, 1, 0, 0, 0, 1, 1, 0, 0, 1, 1, 1, 0, 0];
 
     let currentYear = 2026;
@@ -363,17 +363,17 @@
       const targetUtc = Date.UTC(year, month, day);
       const diffDays = Math.floor((targetUtc - ANCHOR_UTC) / MS_PER_DAY);
 
-      const idxVA = ((diffDays % 14) + 14) % 14;
-      const idxAZ = (((diffDays + 7) % 14) + 14) % 14;
+      const idxAV = ((diffDays % 14) + 14) % 14;
+      const idxAMVE = (((diffDays + 7) % 14) + 14) % 14;
 
-      const workVA = CYCLE_14_PATTERN[idxVA] === 1;
-      const workAZ = CYCLE_14_PATTERN[idxAZ] === 1;
+      const workAV = CYCLE_14_PATTERN[idxAV] === 1;
+      const workAMVE = CYCLE_14_PATTERN[idxAMVE] === 1;
 
       return {
-        VERMELHA: workVA ? 'D' : 'F',
-        AMARELA:  workVA ? 'N' : 'F',
-        AZUL:     workAZ ? 'D' : 'F',
-        VERDE:    workAZ ? 'N' : 'F'
+        VERMELHA: workAV ? 'N' : 'F',
+        AMARELA:  workAMVE ? 'D' : 'F',
+        AZUL:     workAV ? 'D' : 'F',
+        VERDE:    workAMVE ? 'N' : 'F'
       };
     }
 
@@ -783,21 +783,21 @@
       const teamConfig = {
         VERMELHA: {
           title: `TURMA VERMELHA • ${monthName} ${currentYear}`,
-          desc: 'Turno Diurno: 06:00 às 18:00',
+          desc: 'Turno Noturno: 18:00 às 06:00',
           bannerBg: 'bg-[#dc2626]',
           workCellBg: 'bg-red-600 text-white',
           offCellBg: 'bg-red-50/90 text-red-950',
           offBadgeClass: 'bg-red-100 text-red-700 border border-red-300',
-          workBadgeText: 'TRAB (D)'
+          workBadgeText: 'TRAB (N)'
         },
         AMARELA: {
           title: `TURMA AMARELA • ${monthName} ${currentYear}`,
-          desc: 'Turno Noturno: 18:00 às 06:00',
+          desc: 'Turno Diurno: 06:00 às 18:00',
           bannerBg: 'bg-[#eab308] !text-slate-950',
           workCellBg: 'bg-amber-400 text-slate-950',
           offCellBg: 'bg-amber-50/90 text-amber-950',
           offBadgeClass: 'bg-amber-100 text-amber-800 border border-amber-300',
-          workBadgeText: 'TRAB (N)'
+          workBadgeText: 'TRAB (D)'
         },
         AZUL: {
           title: `TURMA AZUL • ${monthName} ${currentYear}`,
@@ -992,7 +992,7 @@
     };
 
     // =========================================================================
-    // 7. CONFIGURAÇÃO PWA (INSTALAÇÃO COMO APP NO CELULAR)
+    // 7. CONFIGURAÇÃO PWA + CACHE OFFLINE (SERVICE WORKER)
     // =========================================================================
     function setupPWA() {
       const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="100" fill="#0b2545"/><text x="50%" y="44%" dominant-baseline="middle" text-anchor="middle" fill="#38bdf8" font-family="sans-serif" font-weight="bold" font-size="95">ESCALA</text><text x="50%" y="66%" dominant-baseline="middle" text-anchor="middle" fill="#ffffff" font-family="sans-serif" font-weight="bold" font-size="75">4 TURMAS</text></svg>`;
@@ -1015,6 +1015,52 @@
       const manifestLink = document.getElementById('pwa-manifest');
       if (manifestLink) {
         manifestLink.setAttribute('href', URL.createObjectURL(manifestBlob));
+      }
+
+      // Registra Service Worker dinâmico para cache offline
+      if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
+        const swCode = `
+          const CACHE_NAME = 'escala-4-turmas-v1';
+          const URLS_TO_CACHE = [
+            './',
+            './index.html',
+            './logo.png',
+            'https://cdn.tailwindcss.com'
+          ];
+
+          self.addEventListener('install', (event) => {
+            event.waitUntil(
+              caches.open(CACHE_NAME).then((cache) => cache.addAll(URLS_TO_CACHE).catch(() => {}))
+            );
+            self.skipWaiting();
+          });
+
+          self.addEventListener('activate', (event) => {
+            event.waitUntil(
+              caches.keys().then((keys) =>
+                Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+              )
+            );
+            self.clients.claim();
+          });
+
+          self.addEventListener('fetch', (event) => {
+            event.respondWith(
+              fetch(event.request)
+                .then((response) => {
+                  const resClone = response.clone();
+                  caches.open(CACHE_NAME).then((cache) => cache.put(event.request, resClone)).catch(() => {});
+                  return response;
+                })
+                .catch(() => caches.match(event.request).then((cached) => cached || caches.match('./index.html')))
+            );
+          });
+        `;
+        try {
+          const swBlob = new Blob([swCode], { type: 'application/javascript' });
+          const swUrl = URL.createObjectURL(swBlob);
+          navigator.serviceWorker.register(swUrl).catch(() => {});
+        } catch (e) {}
       }
     }
   </script>
